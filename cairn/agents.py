@@ -12,7 +12,7 @@ import threading
 import time
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 from cairn.context import attach_evidence, get_context, record_decision
 from cairn.graph import Graph
@@ -86,13 +86,14 @@ class Stats:
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
-def _worker(g: Graph, agent_id: str, stats: Stats, work_s: float, deadline: float) -> None:
+def _worker(g: Graph, agent_id: str, stats: Stats, work_s: float, deadline: float,
+            claim: Callable[[str, str], dict[str, Any]]) -> None:
     while time.monotonic() < deadline:
         ready = [r["id"] for r in g.run(_READY)]
         if not g.run("MATCH (t:Task) WHERE t.status <> 'done' RETURN t.id AS id LIMIT 1"):
             return
         for tid in ready:
-            res = claim_task(g, agent_id, tid)
+            res = claim(agent_id, tid)
             with stats.lock:
                 if res["status"] == "claimed":
                     stats.won[agent_id] += 1
@@ -103,7 +104,7 @@ def _worker(g: Graph, agent_id: str, stats: Stats, work_s: float, deadline: floa
                 _do_task(g, agent_id, tid, stats, work_s)
                 break
         else:
-            time.sleep(0.002)  # nothing ready for us: let the holders finish
+            time.sleep(max(0.002, work_s / 10))  # nothing ready for us: let the holders finish (slower demos, fewer retries)
     raise TimeoutError(f"{agent_id}: tasks still open after the deadline")
 
 
@@ -133,8 +134,12 @@ def _do_task(g: Graph, agent_id: str, tid: str, stats: Stats, work_s: float) -> 
 
 
 def run_workers(g: Graph, worker_ids: list[str] | None = None, work_s: float = 0.005,
-                timeout_s: float = 60.0) -> Stats:
-    """Start the workers, wait for the run to finish, return the race counters."""
+                timeout_s: float = 60.0, claim: Callable[[str, str], dict[str, Any]] | None = None) -> Stats:
+    """Start the workers, wait for the run to finish, return the race counters.
+
+    `claim(agent_id, task_id)` defaults to the core claim; `cairn demo --serve` passes the server's
+    tool so that every claim outcome also lands in the live event feed."""
+    claim = claim or (lambda aid, tid: claim_task(g, aid, tid))
     for aid, name in EXTRA_WORKERS:
         ensure_agent(g, aid, name, "worker")
     ids = worker_ids or ["A-2", "A-3", *[a for a, _ in EXTRA_WORKERS]]
@@ -144,7 +149,7 @@ def run_workers(g: Graph, worker_ids: list[str] | None = None, work_s: float = 0
 
     def guarded(aid: str) -> None:
         try:
-            _worker(g, aid, stats, work_s, deadline)
+            _worker(g, aid, stats, work_s, deadline, claim)
         except BaseException as exc:  # surfaced after join
             errors.append(exc)
 

@@ -1,0 +1,105 @@
+// Cairn viewer, data side: load snapshot.json into Relate WASM and run Cypher on it.
+// No DOM in here, so `node web/check.mjs` can run the exact same code as the page.
+import init, { RelateDb } from "./vendor/relate.js";
+
+// `wasm` is only needed outside a browser (node passes the .wasm bytes); a page lets init() fetch it.
+export async function openDb(wasm) {
+  await init(wasm ? { module_or_path: wasm } : undefined);
+  return new RelateDb();
+}
+
+export function exec(db, query, params) {
+  const env = JSON.parse(db.execute(query, params ? JSON.stringify(params) : null));
+  if (env.error) throw new Error(env.error);
+  return env; // {columns, rows, stats, elapsed_ms, ...}
+}
+
+const keyProp = (label) => (label === "Artifact" ? "path" : "id");
+const safe = (s) => {
+  if (!/^[A-Za-z_]+$/.test(s)) throw new Error(`unsafe label or type: ${s}`);
+  return s;
+};
+
+// UNWIND ... CREATE, one statement per label and per (relationship type, endpoint labels).
+export function loadSnapshot(db, snap) {
+  db.reset();
+  const label = new Map(snap.nodes.map((n) => [n.id, n.label]));
+  const byLabel = Map.groupBy(snap.nodes, (n) => n.label);
+  for (const [l, nodes] of byLabel) {
+    exec(db, `UNWIND $rows AS r CREATE (n:${safe(l)}) SET n = r.props`, { rows: nodes.map((n) => ({ props: n.props })) });
+  }
+  const groups = Map.groupBy(snap.edges, (e) => `${e.type}|${label.get(e.source)}|${label.get(e.target)}`);
+  for (const [k, edges] of groups) {
+    const [type, sl, tl] = k.split("|");
+    exec(
+      db,
+      `UNWIND $rows AS r MATCH (a:${safe(sl)} {${keyProp(sl)}: r.s}), (b:${safe(tl)} {${keyProp(tl)}: r.t}) ` +
+        `CREATE (a)-[x:${safe(type)}]->(b) SET x = r.props`,
+      { rows: edges.map((e) => ({ s: e.source, t: e.target, props: e.props || {} })) },
+    );
+  }
+}
+
+// The six ready-made questions. Editable in the page: the text shown is the text that runs.
+export const QUERIES = [
+  {
+    id: "who",
+    label: "qui travaille sur quoi",
+    empty: "Aucune tâche prise pour l'instant.",
+    cypher:
+      "MATCH (a:Agent)-[:CLAIMED]->(t:Task)\n" +
+      "RETURN a.name AS agent, t.id AS task, t.title AS title, t.status AS status\n" +
+      "ORDER BY task",
+  },
+  {
+    id: "why",
+    label: "pourquoi ce fichier",
+    empty: "Aucune décision sur ce fichier (change le chemin dans la requête).",
+    cypher:
+      "MATCH (d:Decision)-[:ABOUT]->(f:Artifact {path: 'src/limiter/core.py'})\n" +
+      "OPTIONAL MATCH (a:Agent)-[:MADE]->(d)\n" +
+      "OPTIONAL MATCH (e:Evidence)-[r:SUPPORTS|REFUTES]->(d)\n" +
+      "RETURN d.id AS decision, d.summary AS summary, d.status AS status, a.name AS by,\n" +
+      "       type(r) AS proof, e.excerpt AS excerpt\n" +
+      "ORDER BY decision",
+  },
+  {
+    id: "blocked",
+    label: "tâches bloquées",
+    empty: "Aucune tâche bloquée : tout ce qui est à faire est prenable. Charge « course en cours » pour voir des blocages.",
+    cypher:
+      "MATCH (t:Task {status: 'todo'})-[:DEPENDS_ON]->(d:Task)\n" +
+      "WHERE d.status <> 'done'\n" +
+      "RETURN t.id AS task, t.title AS title, collect(d.id) AS waits_for\n" +
+      "ORDER BY task",
+  },
+  {
+    id: "conflicts",
+    label: "décisions en conflit",
+    empty: "Aucune contradiction détectée dans ce graphe.",
+    cypher:
+      "MATCH (x:Decision)-[c:CONTRADICTS]->(y:Decision)\n" +
+      "MATCH (a:Agent)-[:MADE]->(x)\n" +
+      "MATCH (b:Agent)-[:MADE]->(y)\n" +
+      "RETURN x.id AS new_decision, x.summary AS says, a.name AS by,\n" +
+      "       y.id AS old_decision, y.summary AS but, b.name AS earlier, c.score AS cosine",
+  },
+  {
+    id: "proof",
+    label: "chemin tâche → preuve",
+    empty: "Pas de preuve attachée à cette tâche (change l'id dans la requête).",
+    cypher:
+      "MATCH p = (t:Task {id: 'T-4'})<-[:ABOUT]-(d:Decision)<-[r:SUPPORTS|REFUTES]-(e:Evidence)\n" +
+      "RETURN [n IN nodes(p) | n.id] AS path, type(r) AS proof, e.kind AS kind, e.uri AS uri, e.excerpt AS excerpt",
+  },
+  {
+    id: "context",
+    label: "contexte de T-5",
+    empty: "Rien autour de cette tâche.",
+    cypher:
+      "MATCH (t:Task {id: 'T-5'})-[:DEPENDS_ON*0..3]->(n:Task)\n" +
+      "OPTIONAL MATCH (d:Decision {status: 'active'})-[:ABOUT]->(n)\n" +
+      "RETURN n.id AS task, n.title AS title, n.status AS status, collect(d.summary) AS decisions\n" +
+      "ORDER BY task",
+  },
+];

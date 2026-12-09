@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/EnzoLaurenceau/cairn#readme",
   "dependencies": {
-    "@relate/relate-wasm": "^1.6.0"
+    "@relate/relate-wasm": "^1.6.0",
+    "cytoscape": "^3.33.1"
   }
 }

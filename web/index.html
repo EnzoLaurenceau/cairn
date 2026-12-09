@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cairn · le graphe de contexte des agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* ink, bone, and one trail-marker red used only where agents collide or work */
+  :root { --ink: #12161b; --ink2: #1b2128; --bone: #e9e3d3; --dim: #8b8f92; --red: #ff4b33; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--ink); color: var(--bone);
+    font: 15px/1.45 "Barlow Condensed", "Arial Narrow", sans-serif; }
+  main { display: grid; grid-template-columns: 1fr 430px; height: 100%; }
+  #cy { position: relative; min-width: 0; }
+  #hud { position: absolute; left: 18px; top: 14px; z-index: 2; pointer-events: none; }
+  #hud h1 { margin: 0; font-size: 34px; letter-spacing: .04em; text-transform: uppercase; }
+  #hud p { margin: 2px 0 0; color: var(--dim); font-size: 16px; }
+  #score { margin-top: 10px; font-size: 20px; font-weight: 700; display: none; }
+  #score b { color: var(--red); }
+  #legend { position: absolute; left: 18px; bottom: 14px; z-index: 2; color: var(--dim); font-size: 14px; pointer-events: none; }
+  aside { background: var(--ink2); border-left: 1px solid #2a323a; padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+  h2 { margin: 0 0 6px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button, select, input { font: inherit; color: var(--bone); background: var(--ink); border: 1px solid #39424b; border-radius: 3px; padding: 5px 10px; cursor: pointer; }
+  button:hover { border-color: var(--bone); }
+  button.on { background: var(--red); border-color: var(--red); color: var(--ink); font-weight: 700; }
+  input { cursor: text; width: 100%; }
+  textarea { width: 100%; min-height: 130px; resize: vertical; background: var(--ink); color: var(--bone); border: 1px solid #39424b; border-radius: 3px;
+    padding: 8px; font: 13px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  #status { color: var(--dim); font-size: 14px; min-height: 1.4em; }
+  #status.err { color: var(--red); }
+  #out { overflow: auto; max-height: 38vh; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  th, td { text-align: left; padding: 3px 8px 3px 0; vertical-align: top; border-bottom: 1px solid #2a323a; }
+  th { color: var(--dim); font-weight: 500; position: sticky; top: 0; background: var(--ink2); }
+  td { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+  td:first-child { white-space: nowrap; }
+  .empty { color: var(--dim); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: 50vh auto; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="cy">
+    <div id="hud">
+      <h1>Cairn</h1>
+      <p id="subtitle">chargement…</p>
+      <div id="score"></div>
+    </div>
+    <div id="legend">○ à faire · <span style="color:var(--red)">●</span> prise · ● faite · ◇ décision · ▭ fichier · - - - course perdue</div>
+  </section>
+  <aside>
+    <div>
+      <h2>Graphe</h2>
+      <div class="row">
+        <select id="snap" title="Instantané du graphe">
+          <option value="snapshot.json">fin de course (8/8 faites)</option>
+          <option value="snapshot-midrun.json">course en cours</option>
+        </select>
+        <button id="live" title="Interroge GET /graph du daemon chaque seconde">se connecter au daemon</button>
+      </div>
+      <input id="daemon" spellcheck="false" style="margin-top:6px" aria-label="Adresse du daemon">
+      <div id="status"></div>
+    </div>
+    <div>
+      <h2>Questions prêtes · exécutées dans l'onglet par Relate WASM</h2>
+      <div class="row" id="queries"></div>
+    </div>
+    <div>
+      <h2>Cypher</h2>
+      <textarea id="cypher" spellcheck="false" aria-label="Requête Cypher"></textarea>
+      <div class="row" style="margin-top:6px"><button id="run">Exécuter (Ctrl+Entrée)</button><button id="clear">Effacer la mise en évidence</button></div>
+    </div>
+    <div id="out"></div>
+  </aside>
+</main>
+<script src="vendor/cytoscape.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

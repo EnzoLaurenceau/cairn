@@ -1,0 +1,989 @@
+{
+ "nodes": [
+  {
+   "id": "A-1",
+   "label": "Agent",
+   "props": {
+    "id": "A-1",
+    "kind": "human",
+    "name": "maintainer"
+   }
+  },
+  {
+   "id": "A-2",
+   "label": "Agent",
+   "props": {
+    "id": "A-2",
+    "kind": "worker",
+    "name": "worker-alpha"
+   }
+  },
+  {
+   "id": "A-3",
+   "label": "Agent",
+   "props": {
+    "id": "A-3",
+    "kind": "worker",
+    "name": "worker-beta"
+   }
+  },
+  {
+   "id": "A-4",
+   "label": "Agent",
+   "props": {
+    "id": "A-4",
+    "kind": "worker",
+    "name": "worker-gamma"
+   }
+  },
+  {
+   "id": "A-5",
+   "label": "Agent",
+   "props": {
+    "id": "A-5",
+    "kind": "worker",
+    "name": "worker-delta"
+   }
+  },
+  {
+   "id": "config/limits.yaml",
+   "label": "Artifact",
+   "props": {
+    "path": "config/limits.yaml"
+   }
+  },
+  {
+   "id": "docs/adr-rate-limit.md",
+   "label": "Artifact",
+   "props": {
+    "path": "docs/adr-rate-limit.md"
+   }
+  },
+  {
+   "id": "docs/rate-limiting.md",
+   "label": "Artifact",
+   "props": {
+    "path": "docs/rate-limiting.md"
+   }
+  },
+  {
+   "id": "src/api/middleware.py",
+   "label": "Artifact",
+   "props": {
+    "path": "src/api/middleware.py"
+   }
+  },
+  {
+   "id": "src/limiter/core.py",
+   "label": "Artifact",
+   "props": {
+    "path": "src/limiter/core.py"
+   }
+  },
+  {
+   "id": "tests/test_limiter.py",
+   "label": "Artifact",
+   "props": {
+    "path": "tests/test_limiter.py"
+   }
+  },
+  {
+   "id": "D-1",
+   "label": "Decision",
+   "props": {
+    "id": "D-1",
+    "rationale": "Several customers share one NAT gateway, so an IP limit would punish all of them",
+    "status": "active",
+    "summary": "Rate limit per API key, not per client IP",
+    "ts": "2026-12-09T10:20:11.7021575Z"
+   }
+  },
+  {
+   "id": "D-10",
+   "label": "Decision",
+   "props": {
+    "id": "D-10",
+    "rationale": "Clients can slow down before they hit the limit",
+    "status": "active",
+    "summary": "Add an X-RateLimit-Remaining header to every response",
+    "ts": "2026-12-09T10:20:13.9503216Z"
+   }
+  },
+  {
+   "id": "D-11",
+   "label": "Decision",
+   "props": {
+    "id": "D-11",
+    "rationale": "Users copy examples before reading prose",
+    "status": "active",
+    "summary": "Document the limits with one curl example per plan",
+    "ts": "2026-12-09T10:20:14.2769625Z"
+   }
+  },
+  {
+   "id": "D-2",
+   "label": "Decision",
+   "props": {
+    "id": "D-2",
+    "rationale": "Standard behaviour that HTTP clients already know how to handle",
+    "status": "active",
+    "summary": "Answer limited requests with HTTP 429 and a Retry-After header",
+    "ts": "2026-12-09T10:20:11.7600425Z"
+   }
+  },
+  {
+   "id": "D-3",
+   "label": "Decision",
+   "props": {
+    "id": "D-3",
+    "rationale": "p95 usage is 62 requests per minute, 100 leaves headroom",
+    "status": "superseded",
+    "summary": "Allow 100 requests per minute per API key",
+    "ts": "2026-12-09T10:20:11.9576006Z"
+   }
+  },
+  {
+   "id": "D-4",
+   "label": "Decision",
+   "props": {
+    "id": "D-4",
+    "rationale": "A fixed window would reject the burst clients send after a reconnect",
+    "status": "active",
+    "summary": "Use a token bucket so clients can burst after reconnecting",
+    "ts": "2026-12-09T10:20:12.0902969Z"
+   }
+  },
+  {
+   "id": "D-5",
+   "label": "Decision",
+   "props": {
+    "id": "D-5",
+    "rationale": "All API instances must count the same requests",
+    "status": "active",
+    "summary": "Keep the rate limit counters per API key in Redis with a fixed window expiry",
+    "ts": "2026-12-09T10:20:12.4129303Z"
+   }
+  },
+  {
+   "id": "D-6",
+   "label": "Decision",
+   "props": {
+    "id": "D-6",
+    "rationale": "Avoids a Redis round trip on every request",
+    "status": "active",
+    "summary": "Keep the rate limit counters per API key in process memory with a fixed window expiry",
+    "ts": "2026-12-09T10:20:12.7811721Z"
+   }
+  },
+  {
+   "id": "D-7",
+   "label": "Decision",
+   "props": {
+    "id": "D-7",
+    "rationale": "The token bucket from T-2 needs a burst size",
+    "status": "active",
+    "summary": "Allow 100 requests per minute per API key with a burst of 20",
+    "ts": "2026-12-09T10:20:12.8426355Z"
+   }
+  },
+  {
+   "id": "D-8",
+   "label": "Decision",
+   "props": {
+    "id": "D-8",
+    "rationale": "Rejects abusive traffic before it costs a database lookup",
+    "status": "active",
+    "summary": "Mount the limiter as middleware before authentication",
+    "ts": "2026-12-09T10:20:13.3018509Z"
+   }
+  },
+  {
+   "id": "D-9",
+   "label": "Decision",
+   "props": {
+    "id": "D-9",
+    "rationale": "Keeps the suite fast and removes timing flakiness",
+    "status": "active",
+    "summary": "Test the limiter with a fake clock instead of sleeping",
+    "ts": "2026-12-09T10:20:13.4238233Z"
+   }
+  },
+  {
+   "id": "E-1",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "37 percent of requests come from 12 NAT gateways shared by several customers",
+    "id": "E-1",
+    "kind": "log",
+    "uri": "logs/gateway-2026-11.log"
+   }
+  },
+  {
+   "id": "E-10",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "adds a table of limits and three curl examples",
+    "id": "E-10",
+    "kind": "diff",
+    "uri": "docs/rate-limiting.md"
+   }
+  },
+  {
+   "id": "E-2",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "RFC 6585 section 4 defines status code 429 Too Many Requests and allows a Retry-After header",
+    "id": "E-2",
+    "kind": "url",
+    "uri": "https://datatracker.ietf.org/doc/html/rfc6585#section-4"
+   }
+  },
+  {
+   "id": "E-3",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "p95 usage is 62 requests per minute per API key",
+    "id": "E-3",
+    "kind": "log",
+    "uri": "logs/gateway-2026-11.log"
+   }
+  },
+  {
+   "id": "E-4",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "burst of 20 requests accepted, request 21 rejected",
+    "id": "E-4",
+    "kind": "test",
+    "uri": "tests/bench_bucket.py::test_burst"
+   }
+  },
+  {
+   "id": "E-5",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "adds the storage section: INCR plus EXPIRE on key rl:{api_key}",
+    "id": "E-5",
+    "kind": "diff",
+    "uri": "docs/adr-rate-limit.md"
+   }
+  },
+  {
+   "id": "E-6",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "two API instances each allow 100 requests, so the real limit is 200",
+    "id": "E-6",
+    "kind": "test",
+    "uri": "tests/test_limiter.py::test_two_instances"
+   }
+  },
+  {
+   "id": "E-7",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "limiter registered first in the middleware chain",
+    "id": "E-7",
+    "kind": "diff",
+    "uri": "src/api/middleware.py"
+   }
+  },
+  {
+   "id": "E-8",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "12 passed in 0.4s with the fake clock",
+    "id": "E-8",
+    "kind": "test",
+    "uri": "tests/test_limiter.py"
+   }
+  },
+  {
+   "id": "E-9",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "response carries X-RateLimit-Remaining: 99",
+    "id": "E-9",
+    "kind": "log",
+    "uri": "logs/staging-curl.txt"
+   }
+  },
+  {
+   "id": "R-1",
+   "label": "Run",
+   "props": {
+    "goal": "Add a rate limiter to the public API",
+    "id": "R-1",
+    "started_at": "2026-12-09T10:20:11.5346515Z"
+   }
+  },
+  {
+   "id": "T-1",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-09T10:20:12.2134635Z",
+    "id": "T-1",
+    "priority": 1,
+    "status": "done",
+    "title": "Define the rate limit policy per plan",
+    "version": 2
+   }
+  },
+  {
+   "id": "T-2",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-09T10:20:12.2751421Z",
+    "id": "T-2",
+    "priority": 1,
+    "status": "done",
+    "title": "Choose the limiting algorithm",
+    "version": 2
+   }
+  },
+  {
+   "id": "T-3",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-09T10:20:12.6193435Z",
+    "id": "T-3",
+    "priority": 1,
+    "status": "done",
+    "title": "Choose where the counters live",
+    "version": 2
+   }
+  },
+  {
+   "id": "T-4",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-09T10:20:13.076478+00:00",
+    "id": "T-4",
+    "priority": 2,
+    "status": "done",
+    "title": "Implement the limiter core",
+    "version": 2
+   }
+  },
+  {
+   "id": "T-5",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-09T10:20:13.597618+00:00",
+    "id": "T-5",
+    "priority": 3,
+    "status": "done",
+    "title": "Mount the limiter as API middleware",
+    "version": 2
+   }
+  },
+  {
+   "id": "T-6",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-09T10:20:13.7885818Z",
+    "id": "T-6",
+    "priority": 3,
+    "status": "done",
+    "title": "Write unit tests for the limiter",
+    "version": 2
+   }
+  },
+  {
+   "id": "T-7",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-09T10:20:14.1323297Z",
+    "id": "T-7",
+    "priority": 4,
+    "status": "done",
+    "title": "Return 429 responses with rate limit headers",
+    "version": 2
+   }
+  },
+  {
+   "id": "T-8",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-09T10:20:14.4693323Z",
+    "id": "T-8",
+    "priority": 5,
+    "status": "done",
+    "title": "Document the limits for API users",
+    "version": 2
+   }
+  }
+ ],
+ "edges": [
+  {
+   "source": "D-1",
+   "target": "T-1",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-10",
+   "target": "T-7",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-10",
+   "target": "src/api/middleware.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-11",
+   "target": "T-8",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-11",
+   "target": "docs/rate-limiting.md",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-2",
+   "target": "T-7",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-3",
+   "target": "T-1",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-3",
+   "target": "config/limits.yaml",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-4",
+   "target": "T-2",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-4",
+   "target": "docs/adr-rate-limit.md",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-5",
+   "target": "T-3",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-5",
+   "target": "docs/adr-rate-limit.md",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-6",
+   "target": "T-4",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-6",
+   "target": "src/limiter/core.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-7",
+   "target": "T-4",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-7",
+   "target": "config/limits.yaml",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-8",
+   "target": "T-5",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-8",
+   "target": "src/api/middleware.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-9",
+   "target": "T-6",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-9",
+   "target": "tests/test_limiter.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "A-2",
+   "target": "T-1",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T10:20:11.8786993Z"
+   }
+  },
+  {
+   "source": "A-2",
+   "target": "T-6",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T10:20:13.2219659Z"
+   }
+  },
+  {
+   "source": "A-3",
+   "target": "T-2",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T10:20:11.9183173Z"
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "T-3",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T10:20:12.3458539Z"
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "T-4",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T10:20:12.6932437Z"
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "T-7",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T10:20:13.8658524Z"
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "T-8",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T10:20:14.1954491Z"
+   }
+  },
+  {
+   "source": "A-5",
+   "target": "T-5",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T10:20:13.139388+00:00"
+   }
+  },
+  {
+   "source": "D-6",
+   "target": "D-5",
+   "type": "CONTRADICTS",
+   "props": {
+    "score": 0.9290581941604614
+   }
+  },
+  {
+   "source": "T-4",
+   "target": "T-1",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "T-4",
+   "target": "T-2",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "T-4",
+   "target": "T-3",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "T-5",
+   "target": "T-4",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "T-6",
+   "target": "T-4",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "T-7",
+   "target": "T-5",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "T-8",
+   "target": "T-6",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "T-8",
+   "target": "T-7",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "A-2",
+   "target": "config/limits.yaml",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:20:12.1713701Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-2",
+   "target": "src/limiter/core.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:20:13.659569+00:00",
+    "rev": 2
+   }
+  },
+  {
+   "source": "A-2",
+   "target": "tests/test_limiter.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:20:13.7081091Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-3",
+   "target": "docs/adr-rate-limit.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:20:12.2376618Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "config/limits.yaml",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:20:12.9435061Z",
+    "rev": 2
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "docs/adr-rate-limit.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:20:12.5402928Z",
+    "rev": 2
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "docs/rate-limiting.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:20:14.3987219Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "src/api/middleware.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:20:14.0536002Z",
+    "rev": 2
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "src/limiter/core.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:20:13.0066488Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-5",
+   "target": "src/api/middleware.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:20:13.544032+00:00",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-1",
+   "target": "D-1",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-1",
+   "target": "D-2",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-2",
+   "target": "D-3",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-2",
+   "target": "D-9",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-3",
+   "target": "D-4",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-4",
+   "target": "D-10",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-4",
+   "target": "D-11",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-4",
+   "target": "D-5",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-4",
+   "target": "D-6",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-4",
+   "target": "D-7",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-5",
+   "target": "D-8",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "T-1",
+   "target": "R-1",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "T-2",
+   "target": "R-1",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "T-3",
+   "target": "R-1",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "T-4",
+   "target": "R-1",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "T-5",
+   "target": "R-1",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "T-6",
+   "target": "R-1",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "T-7",
+   "target": "R-1",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "T-8",
+   "target": "R-1",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "E-6",
+   "target": "D-6",
+   "type": "REFUTES",
+   "props": {}
+  },
+  {
+   "source": "D-7",
+   "target": "D-3",
+   "type": "SUPERSEDES",
+   "props": {}
+  },
+  {
+   "source": "E-1",
+   "target": "D-1",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-10",
+   "target": "D-11",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-2",
+   "target": "D-2",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-3",
+   "target": "D-3",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-4",
+   "target": "D-4",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-5",
+   "target": "D-5",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-7",
+   "target": "D-8",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-8",
+   "target": "D-9",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-9",
+   "target": "D-10",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "T-1",
+   "target": "config/limits.yaml",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-2",
+   "target": "docs/adr-rate-limit.md",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-3",
+   "target": "docs/adr-rate-limit.md",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-4",
+   "target": "config/limits.yaml",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-4",
+   "target": "src/limiter/core.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-5",
+   "target": "src/api/middleware.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-6",
+   "target": "src/limiter/core.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-6",
+   "target": "tests/test_limiter.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-7",
+   "target": "src/api/middleware.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-8",
+   "target": "docs/rate-limiting.md",
+   "type": "TOUCHES",
+   "props": {}
+  }
+ ]
+}

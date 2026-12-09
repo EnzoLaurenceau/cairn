@@ -1,0 +1,7 @@
+{
+  "name": "relate-wasm-vendored",
+  "version": "1.6.0",
+  "description": "Copy of @relate/relate-wasm 1.6.0 (Apache-2.0, https://github.com/relatedb/relate): relate.js, relate_bg.wasm, envelope.js, snippets/. Refresh with `make web`.",
+  "type": "module",
+  "license": "Apache-2.0"
+}

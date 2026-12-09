@@ -1,0 +1,204 @@
+{
+ "nodes": 41,
+ "tokenizer": "tiktoken cl100k_base",
+ "summary": {
+  "dump": {
+   "label": "dump of the whole graph",
+   "mean_tokens": 4434.0,
+   "found": 12
+  },
+  "vector": {
+   "label": "vector only (top 5 + 5)",
+   "mean_tokens": 380.6666666666667,
+   "found": 7
+  },
+  "graph": {
+   "label": "graph + vector (Cairn tools)",
+   "mean_tokens": 970.8333333333334,
+   "found": 12
+  }
+ },
+ "ratio_dump_over_graph": 4.567210300429184,
+ "per_question": [
+  {
+   "id": "Q1",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    406,
+    true
+   ],
+   "graph": [
+    392,
+    true
+   ]
+  },
+  {
+   "id": "Q2",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    376,
+    false
+   ],
+   "graph": [
+    287,
+    true
+   ]
+  },
+  {
+   "id": "Q3",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    380,
+    false
+   ],
+   "graph": [
+    287,
+    true
+   ]
+  },
+  {
+   "id": "Q4",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    383,
+    true
+   ],
+   "graph": [
+    1098,
+    true
+   ]
+  },
+  {
+   "id": "Q5",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    402,
+    true
+   ],
+   "graph": [
+    492,
+    true
+   ]
+  },
+  {
+   "id": "Q6",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    359,
+    false
+   ],
+   "graph": [
+    1533,
+    true
+   ]
+  },
+  {
+   "id": "Q7",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    356,
+    true
+   ],
+   "graph": [
+    305,
+    true
+   ]
+  },
+  {
+   "id": "Q8",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    389,
+    true
+   ],
+   "graph": [
+    1406,
+    true
+   ]
+  },
+  {
+   "id": "Q9",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    388,
+    true
+   ],
+   "graph": [
+    1827,
+    true
+   ]
+  },
+  {
+   "id": "Q10",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    384,
+    false
+   ],
+   "graph": [
+    1098,
+    true
+   ]
+  },
+  {
+   "id": "Q11",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    370,
+    true
+   ],
+   "graph": [
+    1098,
+    true
+   ]
+  },
+  {
+   "id": "Q12",
+   "dump": [
+    4434,
+    true
+   ],
+   "vector": [
+    375,
+    false
+   ],
+   "graph": [
+    1827,
+    true
+   ]
+  }
+ ]
+}

@@ -55,3 +55,14 @@ Tous les tests exécutés pour de vrai sur cette machine (Windows 11, Python 3.1
 - Un `NOT EXISTS { (t)-[:TOUCHES]->(:Artifact)<-[:TOUCHES]-(o:Task)<-[:CLAIMED]-(x:Agent) WHERE ... }` à deux sauts est accepté : la collision d'artefact est une condition du même statement atomique que la prise de tâche.
 - Un store dossier contient des fichiers de verrou (`.relate.lock`, `.relate.writer`) qui se retrouvent dans le dépôt ; ils ne gênent pas la réouverture.
 - Windows : `make` n'est pas installé par défaut ; le Makefile se contente d'appeler `python -m ...`.
+
+## Trouvé pendant le build (BUILD-1, 2026-12-09)
+
+- **FastMCP + FastAPI** : `FastMCP.streamable_http_app()` se monte en dernier (`app.mount("/", mcp_app)`) pour que `/mcp` réponde sans redirection 307 ; son `session_manager.run()` doit être lancé dans le lifespan de FastAPI (un `Mount` ne lance pas le lifespan de la sous-app). `stateless_http=True, json_response=True` suffit pour Claude Code et le client Python officiel.
+- Les outils MCP synchrones tournent **dans la boucle d'événements** : ils sont enveloppés dans `asyncio.to_thread` (le `Graph` bloque jusqu'à la réponse de son thread db).
+- La protection anti DNS-rebinding de FastMCP ne connaît que les hôtes loopback : désactivée seulement quand `CAIRN_HOST` n'est pas loopback (Docker).
+- **WASM** : `execute(query, paramsJson)` renvoie une enveloppe JSON (`error` non nul = échec, pas d'exception). `UNWIND $rows AS r CREATE (n:Label) SET n = r.props` charge un snapshot ; label et type de relation ne se paramètrent pas (regroupement côté JS, noms validés par regex). `relate.js` est un module ES : il faut un `package.json` `{"type":"module"}` à côté pour l'importer sous node.
+- Le CLI `relate` n'est pas sur le PATH Windows après installation (`%LOCALAPPDATA%\Programs\relate\relate.exe`) : `scripts/proof.py` le cherche aussi là, ou via `CAIRN_RELATE`.
+- Chrome headless `--dump-dom` imprime le DOM puis ne se termine pas toujours : `scripts/proof.py` lit le fichier jusqu'au résultat du self-test, puis arrête son propre Chrome.
+- Les statuts « conflit » (course perdue) ne sont pas dans le graphe : un tampon mémoire de 200 événements dans le daemon alimente le viewer live (`/graph` -> `events`).
+- Le bench honnête : sur le graphe de démo (41 nœuds) `get_context` n'est que 4,6x plus léger que le dump ; 10x n'est atteint qu'avec un historique d'environ 10 runs (voir README).

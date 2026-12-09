@@ -1,0 +1,66 @@
+graph: 41 nodes, tokenizer: tiktoken cl100k_base
+               dump    vector only   graph+vector
+Q1        4434 yes       406 yes       392 yes
+Q2        4434 yes       376 NO        287 yes
+Q3        4434 yes       380 NO        287 yes
+Q4        4434 yes       383 yes      1098 yes
+Q5        4434 yes       402 yes       492 yes
+Q6        4434 yes       359 NO       1533 yes
+Q7        4434 yes       356 yes       305 yes
+Q8        4434 yes       389 yes      1406 yes
+Q9        4434 yes       388 yes      1827 yes
+Q10       4434 yes       384 NO       1098 yes
+Q11       4434 yes       370 yes      1098 yes
+Q12       4434 yes       375 NO       1827 yes
+
+| method | mean tokens sent / question | answer found (of 12) |
+|---|---|---|
+| dump of the whole graph | 4434 | 12 |
+| vector only (top 5 + 5) | 381 | 7 |
+| graph + vector (Cairn tools) | 971 | 12 |
+
+graph+vector sends 4.6x fewer tokens than the dump (12/12 found vs 12/12)
+graph: 231 nodes, tokenizer: tiktoken cl100k_base
+               dump    vector only   graph+vector
+Q1       18372 yes       398 NO        394 yes
+Q2       18372 yes       389 NO        287 yes
+Q3       18372 yes       360 NO        287 yes
+Q4       18372 yes       361 yes      1098 yes
+Q5       18372 yes       394 yes       492 yes
+Q6       18372 yes       370 NO       1533 yes
+Q7       18372 yes       375 yes       305 yes
+Q8       18372 yes       392 yes      1404 yes
+Q9       18372 yes       388 yes      1827 yes
+Q10      18372 yes       417 NO       1098 yes
+Q11      18372 yes       382 NO       1098 yes
+Q12      18372 yes       374 NO       1827 yes
+
+| method | mean tokens sent / question | answer found (of 12) |
+|---|---|---|
+| dump of the whole graph | 18372 | 12 |
+| vector only (top 5 + 5) | 383 | 5 |
+| graph + vector (Cairn tools) | 971 | 12 |
+
+graph+vector sends 18.9x fewer tokens than the dump (12/12 found vs 12/12)
+graph: 991 nodes, tokenizer: tiktoken cl100k_base
+               dump    vector only   graph+vector
+Q1       74086 yes       398 NO        392 yes
+Q2       74086 yes       393 NO        287 yes
+Q3       74086 yes       374 NO        287 yes
+Q4       74086 yes       373 NO       1098 yes
+Q5       74086 yes       390 yes       492 yes
+Q6       74086 yes       370 NO       1533 yes
+Q7       74086 yes       375 yes       305 yes
+Q8       74086 yes       390 yes      1405 yes
+Q9       74086 yes       367 NO       1827 yes
+Q10      74086 yes       387 NO       1098 yes
+Q11      74086 yes       382 NO       1098 yes
+Q12      74086 yes       382 NO       1827 yes
+
+| method | mean tokens sent / question | answer found (of 12) |
+|---|---|---|
+| dump of the whole graph | 74086 | 12 |
+| vector only (top 5 + 5) | 382 | 3 |
+| graph + vector (Cairn tools) | 971 | 12 |
+
+graph+vector sends 76.3x fewer tokens than the dump (12/12 found vs 12/12)
