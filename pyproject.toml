@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cairn"
+version = "0.1.0"
+description = "A shared, transactional context graph for AI agent teams, built on Relate."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["relate-db==1.6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+cairn = "cairn.cli:main"
+
+[tool.setuptools]
+packages = ["cairn"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -43,3 +43,15 @@ Tous les tests exécutés pour de vrai sur cette machine (Windows 11, Python 3.1
 
 ### Versions épinglées
 - `relate` CLI v1.6.0 (binaire vérifié signature ED25519), `relate-db==1.6.0`, `@relate/relate-wasm` (npm).
+
+## Trouvé pendant le build (BUILD-0, 2026-12-09)
+
+- **Une connexion partagée entre threads ne marche pas**, même avec un lock : `ProgrammingError ... thread-affine (DB-API threadsafety = 1)` dès qu'un autre thread l'utilise. Contournement dans `cairn/graph.py` : `Graph` possède UN thread dédié (`ThreadPoolExecutor(max_workers=1)`) qui ouvre et détient l'unique connexion ; tous les appelants lui envoient leur travail. La sérialisation vient de la construction, pas d'un lock. Les 4 workers de la démo et les 200 courses de `test_race.py` passent par là.
+- **Le `WHERE` placé après `SEARCH ... SCORE AS sim` est un pré-filtre** : `LIMIT 1 ... WHERE d.id <> 0` renvoie le meilleur voisin restant, pas zéro ligne. C'est ce qui permet un « top-K parmi les voisins du graphe » en une seule requête (`get_context`).
+- `CREATE CONSTRAINT ... IF NOT EXISTS` et `CREATE VECTOR INDEX ... IF NOT EXISTS` fonctionnent : le DDL se rejoue à chaque ouverture sans erreur.
+- Les DDL passent aussi avec `db.autocommit = False` suivi de `db.commit()`.
+- `properties(n)` renvoie les datetimes sous forme d'objets `Temporal` (pas de `datetime` Python) alors qu'une colonne `n.at` renvoie un `datetime`. Sans conversion, `json.dumps` échoue : normalisé dans `graph._run`.
+- `DELETE c` après `SET` dans le même statement fonctionne (utilisé par `release_task`).
+- Un `NOT EXISTS { (t)-[:TOUCHES]->(:Artifact)<-[:TOUCHES]-(o:Task)<-[:CLAIMED]-(x:Agent) WHERE ... }` à deux sauts est accepté : la collision d'artefact est une condition du même statement atomique que la prise de tâche.
+- Un store dossier contient des fichiers de verrou (`.relate.lock`, `.relate.writer`) qui se retrouvent dans le dépôt ; ils ne gênent pas la réouverture.
+- Windows : `make` n'est pas installé par défaut ; le Makefile se contente d'appeler `python -m ...`.

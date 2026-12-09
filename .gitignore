@@ -5,3 +5,5 @@ __pycache__/
 .hermes-tmp*/
 .pytest_cache/
 .venv/
+*.egg-info/
+tmp-*
