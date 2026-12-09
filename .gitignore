@@ -1,0 +1,7 @@
+node_modules/
+spike-store*/
+__pycache__/
+*.pyc
+.hermes-tmp*/
+.pytest_cache/
+.venv/
