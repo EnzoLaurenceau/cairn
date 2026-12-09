@@ -10,7 +10,7 @@ from cairn.graph import Graph
 from cairn.tasks import claim_task, complete_task, ensure_agent, release_task
 
 N_WORKERS = 6
-ITERATIONS = 200
+ITERATIONS = 10_000
 
 
 def _race(g: Graph, task_id: str, agents: list[str]) -> list[dict]:
