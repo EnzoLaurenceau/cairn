@@ -240,6 +240,13 @@
    }
   },
   {
+   "id": "cairn/history.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/history.py"
+   }
+  },
+  {
    "id": "cairn/queries.py",
    "label": "Artifact",
    "props": {
@@ -293,6 +300,13 @@
    "label": "Artifact",
    "props": {
     "path": "docs/COUT.md"
+   }
+  },
+  {
+   "id": "history/sessions.json",
+   "label": "Artifact",
+   "props": {
+    "path": "history/sessions.json"
    }
   },
   {
@@ -359,6 +373,13 @@
    }
   },
   {
+   "id": "tests/test_history.py",
+   "label": "Artifact",
+   "props": {
+    "path": "tests/test_history.py"
+   }
+  },
+  {
    "id": "tests/test_mcp.py",
    "label": "Artifact",
    "props": {
@@ -415,6 +436,13 @@
    }
   },
   {
+   "id": "web/history.json",
+   "label": "Artifact",
+   "props": {
+    "path": "web/history.json"
+   }
+  },
+  {
    "id": "web/index.html",
    "label": "Artifact",
    "props": {
@@ -450,7 +478,7 @@
     "rationale": "Relate allows a single writer: in the spike, 19 of 20 connections to one store were refused",
     "status": "active",
     "summary": "One daemon owns the store; every agent is a client over HTTP or MCP",
-    "ts": "2026-12-10T13:06:43.2475751Z"
+    "ts": "2026-12-10T13:23:59.6485999Z"
    }
   },
   {
@@ -461,7 +489,7 @@
     "rationale": "Labels and relationship types cannot be query parameters in Relate WASM",
     "status": "active",
     "summary": "Load a snapshot in the browser with UNWIND, grouped by label in JavaScript",
-    "ts": "2026-12-10T13:06:44.0386055Z"
+    "ts": "2026-12-10T13:24:00.4551805Z"
    }
   },
   {
@@ -472,7 +500,7 @@
     "rationale": "The Windows installer does not put relate on the PATH",
     "status": "active",
     "summary": "Look for the relate CLI in %LOCALAPPDATA% as well as on the PATH",
-    "ts": "2026-12-10T13:06:44.1509986Z"
+    "ts": "2026-12-10T13:24:00.5580149Z"
    }
   },
   {
@@ -483,7 +511,7 @@
     "rationale": "With the single writer, the atomic claim gave exactly 1 winner out of 20 in the spike",
     "status": "active",
     "summary": "Claim a task with one atomic Cypher statement; a loser gets 0 rows and the winner's name",
-    "ts": "2026-12-10T13:06:43.3730976Z"
+    "ts": "2026-12-10T13:23:59.7619947Z"
    }
   },
   {
@@ -494,7 +522,7 @@
     "rationale": "Cypher has no BEGIN or ROLLBACK, and autocommit is an attribute, not a method",
     "status": "active",
     "summary": "Transactions through db.autocommit = False, then commit or rollback",
-    "ts": "2026-12-10T13:06:43.4529989Z"
+    "ts": "2026-12-10T13:23:59.8770383Z"
    }
   },
   {
@@ -505,7 +533,7 @@
     "rationale": "An unnamed vector index is created but cannot be queried by name",
     "status": "active",
     "summary": "Always name vector indexes",
-    "ts": "2026-12-10T13:06:43.5477356Z"
+    "ts": "2026-12-10T13:23:59.9710807Z"
    }
   },
   {
@@ -516,7 +544,7 @@
     "rationale": "Relate connections are thread-affine: sharing one across threads fails even behind a lock",
     "status": "active",
     "summary": "Graph owns one dedicated thread that holds the only connection",
-    "ts": "2026-12-10T13:06:43.622422+00:00"
+    "ts": "2026-12-10T13:24:00.0301479Z"
    }
   },
   {
@@ -527,7 +555,7 @@
     "rationale": "A WHERE after SEARCH ... SCORE is a pre-filter, so one statement gives the top-K among neighbours",
     "status": "active",
     "summary": "Build context from graph neighbours first, then a vector top-K in the same query",
-    "ts": "2026-12-10T13:06:43.7417549Z"
+    "ts": "2026-12-10T13:24:00.1241422Z"
    }
   },
   {
@@ -538,7 +566,7 @@
     "rationale": "properties(n) returns Temporal objects that json.dumps cannot encode",
     "status": "active",
     "summary": "Turn Temporal values into ISO text before JSON",
-    "ts": "2026-12-10T13:06:43.8281068Z"
+    "ts": "2026-12-10T13:24:00.2359687Z"
    }
   },
   {
@@ -549,7 +577,7 @@
     "rationale": "Otherwise /mcp answers with a 307 redirect, and a mounted app's lifespan never runs",
     "status": "active",
     "summary": "Mount the MCP app last and start its session manager in FastAPI's lifespan",
-    "ts": "2026-12-10T13:06:43.8864125Z"
+    "ts": "2026-12-10T13:24:00.2938237Z"
    }
   },
   {
@@ -560,7 +588,7 @@
     "rationale": "They run inside the event loop and would block it while the database thread answers",
     "status": "active",
     "summary": "Run the synchronous MCP tools in asyncio.to_thread",
-    "ts": "2026-12-10T13:06:43.972615+00:00"
+    "ts": "2026-12-10T13:24:00.3922411Z"
    }
   },
   {
@@ -741,6 +769,146 @@
     "id": "E-9",
     "kind": "commit",
     "uri": "e714c8f"
+   }
+  },
+  {
+   "id": "P-atomic",
+   "label": "Premise",
+   "props": {
+    "checked_at": "2026-12-10T13:23:59+00:00",
+    "id": "P-atomic",
+    "observed": "1 winner out of 20 claims",
+    "probed": true,
+    "relate": "1.6.0",
+    "source": "SPIKE.md#L21",
+    "statement": "A conditional SET claims a task for exactly one caller",
+    "status": "holds"
+   }
+  },
+  {
+   "id": "P-cli-path",
+   "label": "Premise",
+   "props": {
+    "checked_at": "2026-12-10T13:23:59+00:00",
+    "id": "P-cli-path",
+    "observed": "relate is on the PATH",
+    "probed": true,
+    "relate": "1.6.0",
+    "source": "SPIKE.md#L65",
+    "statement": "The Windows installer leaves relate off the PATH",
+    "status": "broken"
+   }
+  },
+  {
+   "id": "P-index-name",
+   "label": "Premise",
+   "props": {
+    "checked_at": "2026-12-10T13:23:59+00:00",
+    "id": "P-index-name",
+    "observed": "no probe",
+    "probed": false,
+    "relate": "1.6.0",
+    "source": "SPIKE.md#L32",
+    "statement": "An unnamed vector index cannot be queried by name",
+    "status": "unprobed"
+   }
+  },
+  {
+   "id": "P-mcp-mount",
+   "label": "Premise",
+   "props": {
+    "checked_at": "2026-12-10T13:23:59+00:00",
+    "id": "P-mcp-mount",
+    "observed": "no probe",
+    "probed": false,
+    "relate": "1.6.0",
+    "source": "SPIKE.md#L61",
+    "statement": "A mounted FastMCP app needs its lifespan started by the parent app",
+    "status": "unprobed"
+   }
+  },
+  {
+   "id": "P-nobegin",
+   "label": "Premise",
+   "props": {
+    "checked_at": "2026-12-10T13:23:59+00:00",
+    "id": "P-nobegin",
+    "observed": "BEGIN is a parse error; autocommit is a bool attribute",
+    "probed": true,
+    "relate": "1.6.0",
+    "source": "SPIKE.md#L26",
+    "statement": "Cypher has no BEGIN; transactions go through autocommit, an attribute",
+    "status": "holds"
+   }
+  },
+  {
+   "id": "P-prefilter",
+   "label": "Premise",
+   "props": {
+    "checked_at": "2026-12-10T13:23:59+00:00",
+    "id": "P-prefilter",
+    "observed": "LIMIT 1 then WHERE excluding the best match returned 1 row",
+    "probed": true,
+    "relate": "1.6.0",
+    "source": "SPIKE.md#L50",
+    "statement": "A WHERE after SEARCH ... SCORE filters before the LIMIT",
+    "status": "holds"
+   }
+  },
+  {
+   "id": "P-temporal",
+   "label": "Premise",
+   "props": {
+    "checked_at": "2026-12-10T13:23:59+00:00",
+    "id": "P-temporal",
+    "observed": "properties(n).at was Temporal 185/200, datetime 15/200",
+    "probed": true,
+    "relate": "1.6.0",
+    "source": "SPIKE.md#L53",
+    "statement": "properties(n) can return a datetime as a Temporal object, which json cannot encode",
+    "status": "holds"
+   }
+  },
+  {
+   "id": "P-thread",
+   "label": "Premise",
+   "props": {
+    "checked_at": "2026-12-10T13:23:59+00:00",
+    "id": "P-thread",
+    "observed": "ProgrammingError: Relate connection used from a thread other than the one that opened it",
+    "probed": true,
+    "relate": "1.6.0",
+    "source": "SPIKE.md#L19",
+    "statement": "A Relate connection only works on the thread that opened it",
+    "status": "holds"
+   }
+  },
+  {
+   "id": "P-wasm-labels",
+   "label": "Premise",
+   "props": {
+    "checked_at": "2026-12-10T13:23:59+00:00",
+    "id": "P-wasm-labels",
+    "observed": "no probe",
+    "probed": false,
+    "relate": "1.6.0",
+    "source": "SPIKE.md#L64",
+    "statement": "Relate WASM cannot take a label or relationship type as a parameter",
+    "status": "unprobed"
+   }
+  },
+  {
+   "id": "P-writer",
+   "label": "Premise",
+   "props": {
+    "checked_at": "2026-12-10T13:23:59+00:00",
+    "id": "P-writer",
+    "observed": "second connection refused: storage locked (.relate.writer)",
+    "probed": true,
+    "relate": "1.6.0",
+    "source": "SPIKE.md#L20",
+    "statement": "A Relate store accepts a single writer",
+    "status": "holds"
    }
   },
   {
@@ -982,7 +1150,7 @@
    "target": "T-spike",
    "type": "CLAIMED",
    "props": {
-    "at": "2026-12-10T13:06:43.1879763Z"
+    "at": "2026-12-10T13:23:59.5911204Z"
    }
   },
   {
@@ -1160,6 +1328,16 @@
   },
   {
    "source": "A-enzo",
+   "target": "cairn/history.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T14:11:27+01:00",
+    "note": "feat: cairn history, the real story of how this repo was built",
+    "rev": "fce88f3"
+   }
+  },
+  {
+   "source": "A-enzo",
    "target": "cairn/snapshot.py",
    "type": "EDITED",
    "props": {
@@ -1196,6 +1374,16 @@
     "at": "2026-12-10T13:53:31+01:00",
     "note": "docs: ce que Cairn a coute a construire (temps, tokens, euros, energie)",
     "rev": "d94d943"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "history/sessions.json",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T14:11:27+01:00",
+    "note": "feat: cairn history, the real story of how this repo was built",
+    "rev": "fce88f3"
    }
   },
   {
@@ -1260,6 +1448,16 @@
   },
   {
    "source": "A-enzo",
+   "target": "tests/test_history.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T14:11:27+01:00",
+    "note": "feat: cairn history, the real story of how this repo was built",
+    "rev": "fce88f3"
+   }
+  },
+  {
+   "source": "A-enzo",
    "target": "tests/test_mcp.py",
    "type": "EDITED",
    "props": {
@@ -1296,6 +1494,16 @@
     "at": "2026-12-09T12:17:35+01:00",
     "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
     "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "web/history.json",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T14:11:27+01:00",
+    "note": "feat: cairn history, the real story of how this repo was built",
+    "rev": "fce88f3"
    }
   },
   {
@@ -1464,6 +1672,66 @@
    }
   },
   {
+   "source": "P-atomic",
+   "target": "D-2",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-cli-path",
+   "target": "D-11",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-index-name",
+   "target": "D-4",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-mcp-mount",
+   "target": "D-8",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-nobegin",
+   "target": "D-3",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-prefilter",
+   "target": "D-6",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-temporal",
+   "target": "D-7",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-thread",
+   "target": "D-5",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-wasm-labels",
+   "target": "D-10",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-writer",
+   "target": "D-1",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
    "source": "A-d16c7609",
    "target": "D-10",
    "type": "MADE",
@@ -1551,6 +1819,30 @@
    "source": "T-spike",
    "target": "R-cairn",
    "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "D-2",
+   "target": "D-1",
+   "type": "RESTS_ON",
+   "props": {}
+  },
+  {
+   "source": "D-6",
+   "target": "D-4",
+   "type": "RESTS_ON",
+   "props": {}
+  },
+  {
+   "source": "D-8",
+   "target": "D-1",
+   "type": "RESTS_ON",
+   "props": {}
+  },
+  {
+   "source": "D-9",
+   "target": "D-5",
+   "type": "RESTS_ON",
    "props": {}
   },
   {

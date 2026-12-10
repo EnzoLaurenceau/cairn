@@ -1,0 +1,57 @@
+{
+ "checked_at": "2026-12-10T13:23:59+00:00",
+ "relate": "1.6.0",
+ "os": "Windows",
+ "results": [
+  {
+   "id": "P-writer",
+   "status": "holds",
+   "observed": "second connection refused: storage locked (.relate.writer)"
+  },
+  {
+   "id": "P-thread",
+   "status": "holds",
+   "observed": "ProgrammingError: Relate connection used from a thread other than the one that opened it"
+  },
+  {
+   "id": "P-nobegin",
+   "status": "holds",
+   "observed": "BEGIN is a parse error; autocommit is a bool attribute"
+  },
+  {
+   "id": "P-atomic",
+   "status": "holds",
+   "observed": "1 winner out of 20 claims"
+  },
+  {
+   "id": "P-prefilter",
+   "status": "holds",
+   "observed": "LIMIT 1 then WHERE excluding the best match returned 1 row"
+  },
+  {
+   "id": "P-temporal",
+   "status": "holds",
+   "observed": "properties(n).at was Temporal 185/200, datetime 15/200"
+  },
+  {
+   "id": "P-cli-path",
+   "status": "broken",
+   "observed": "relate is on the PATH"
+  },
+  {
+   "id": "P-index-name",
+   "status": "unprobed",
+   "observed": "no probe"
+  },
+  {
+   "id": "P-mcp-mount",
+   "status": "unprobed",
+   "observed": "no probe"
+  },
+  {
+   "id": "P-wasm-labels",
+   "status": "unprobed",
+   "observed": "no probe"
+  }
+ ]
+}

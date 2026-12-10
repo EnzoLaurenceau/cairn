@@ -40,6 +40,29 @@ export function loadSnapshot(db, snap) {
   }
 }
 
+// "What if this premise stopped being true?" Same Cypher as cairn/queries.py:what_if, run in the tab.
+const FALLS = "MATCH path = (:Premise {id: $p})-[:JUSTIFIES]->(:Decision)<-[:RESTS_ON*0..6]-(d:Decision) ";
+export const WHAT_IF = {
+  decisions: FALLS + "RETURN d.id AS id, d.summary AS summary, min(length(path)) AS wave ORDER BY wave, id",
+  files: FALLS + "MATCH (d)-[:ABOUT]->(f:Artifact) RETURN DISTINCT f.path AS path ORDER BY path",
+  tests: FALLS + "MATCH (e:Evidence {kind: 'test'})-[:SUPPORTS]->(d) RETURN DISTINCT e.uri AS uri ORDER BY uri",
+  work:
+    "MATCH (s:Agent {measured: true})-[:EDITED]->(f:Artifact) WHERE f.path IN $files " +
+    "WITH s, count(DISTINCT f) AS hit MATCH (s)-[:EDITED]->(w:Artifact) WITH s, hit, count(DISTINCT w) AS written " +
+    "RETURN s.id AS id, s.name AS session, s.api_eur * hit / written AS eur, s.wall_s * hit / written AS seconds " +
+    "ORDER BY eur DESC",
+};
+
+export function whatIf(db, premise) {
+  const decisions = exec(db, WHAT_IF.decisions, { p: premise }).rows;
+  const files = exec(db, WHAT_IF.files, { p: premise }).rows.map((r) => r.path);
+  const tests = exec(db, WHAT_IF.tests, { p: premise }).rows.map((r) => r.uri);
+  const work = files.length ? exec(db, WHAT_IF.work, { files }).rows : [];
+  const eur = work.reduce((a, w) => a + w.eur, 0);
+  const minutes = work.reduce((a, w) => a + w.seconds, 0) / 60;
+  return { premise, decisions, files, tests, work, eur, minutes };
+}
+
 // The six ready-made questions. Editable in the page: the text shown is the text that runs.
 export const QUERIES = [
   {

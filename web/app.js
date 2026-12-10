@@ -1,6 +1,6 @@
 // Cairn viewer: cytoscape draws the graph, Relate WASM answers Cypher in the tab.
 // Static mode loads snapshot.json. Live mode polls the daemon's GET /graph every second.
-import { openDb, exec, loadSnapshot, QUERIES } from "./graphdb.js";
+import { openDb, exec, loadSnapshot, QUERIES, whatIf } from "./graphdb.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -28,6 +28,12 @@ function initCy() {
       { selector: 'node[label="Evidence"]', style: { shape: "ellipse", width: 9, height: 9, "background-color": DIM, "font-size": 0 } },
       { selector: 'node[label="Artifact"]', style: { shape: "rectangle", width: 22, height: 12, "border-width": 1, "font-size": 9, color: DIM } },
       { selector: 'node[label="Run"]', style: { shape: "hexagon", width: 28, height: 28, "border-color": BONE } },
+      // premises are the stones at the bottom of the cairn: a heavy shape, red when the fact no longer holds
+      { selector: 'node[label="Premise"]', style: { shape: "round-octagon", width: 28, height: 24, "background-color": INK,
+          "border-width": 2, "border-color": BONE, "font-size": 10, "font-weight": 700 } },
+      { selector: 'node[label="Premise"].broken', style: { "border-color": RED, "border-width": 4, color: RED } },
+      { selector: 'node[label="Premise"].unprobed', style: { "border-style": "dashed", "border-color": DIM } },
+      { selector: "edge[type='JUSTIFIES'], edge[type='RESTS_ON']", style: { width: 1.5, "line-color": "#5a646d", "target-arrow-color": "#5a646d" } },
       { selector: "edge", style: { width: 1, "line-color": "#3a444d", "target-arrow-color": "#3a444d", "target-arrow-shape": "triangle", "arrow-scale": 0.6,
           "curve-style": "bezier", opacity: 0.8, "transition-property": "line-color, width, opacity", "transition-duration": "200ms" } },
       { selector: "edge[type='CLAIMED']", style: { width: 2, "line-color": BONE, "target-arrow-color": BONE } },
@@ -39,6 +45,10 @@ function initCy() {
       { selector: ".dim", style: { opacity: 0.12 } },
       { selector: "node.hit", style: { "border-color": RED, "border-width": 5, opacity: 1 } },
       { selector: "edge.hit", style: { "line-color": RED, "target-arrow-color": RED, width: 3, opacity: 1 } },
+      { selector: "node.fallen", style: { "background-color": RED, "border-color": RED, "border-width": 3, color: BONE, opacity: 1,
+          "transition-property": "background-color, border-color, opacity", "transition-duration": "300ms" } },
+      { selector: "node.shaken", style: { "background-color": "#7a2418", "border-color": RED, "border-width": 3, color: BONE,
+          "font-size": 11, opacity: 1 } },
     ],
   });
   cy.on("tap", (e) => { if (e.target === cy) clearHits(); });
@@ -56,7 +66,7 @@ function syncGraph(s) {
     for (const n of s.nodes) {
       seen.add(n.id);
       const classes = n.label === "Task" ? `${n.props.status}${n.props.status === "todo" && blocked.has(n.id) ? " blocked" : ""}`
-        : n.label === "Decision" ? n.props.status : "";
+        : n.label === "Decision" || n.label === "Premise" ? n.props.status : "";
       const el = cy.getElementById(n.id);
       if (el.empty()) {
         added++;
@@ -64,7 +74,7 @@ function syncGraph(s) {
         cy.add({ group: "nodes", data: { id: n.id, label: n.label, name: display(n) }, classes,
           position: { x: box.w / 2 + (Math.random() - 0.5) * 200, y: box.h / 2 + (Math.random() - 0.5) * 200 } });
       } else {
-        el.removeClass("todo claimed done blocked active superseded").addClass(classes); // keep flash/won/hit
+        el.removeClass("todo claimed done blocked active superseded holds broken unprobed unchecked").addClass(classes); // keep flash/won/hit
       }
     }
     const count = new Map();
@@ -95,6 +105,87 @@ function setSnapshot(s) {
   const goal = s.nodes.find((n) => n.label === "Run")?.props.goal ?? "";
   $("subtitle").textContent =
     `${goal} · ${tasks.filter((t) => t.props.status === "done").length}/${tasks.length} tâches faites · ${s.nodes.length} nœuds, ${s.edges.length} arêtes`;
+  showStones(s);
+}
+
+// ---------- premises: pull a stone, watch what falls ----------
+const MARK = { holds: "●", broken: "✕", unprobed: "○", unchecked: "○", error: "?" };
+const RANK = { broken: 0, error: 1, holds: 2, unchecked: 3, unprobed: 4 };
+
+function showStones(s) {
+  const prem = s.nodes.filter((n) => n.label === "Premise")
+    .sort((a, b) => RANK[a.props.status] - RANK[b.props.status] || a.id.localeCompare(b.id));
+  $("stones-box").hidden = !prem.length;
+  $("score").style.display = prem.length ? "block" : "none";
+  if (!prem.length) return;
+  $("stones").replaceChildren(...prem.map((n) => {
+    const b = document.createElement("button");
+    b.className = `stone ${n.props.status}`;
+    b.textContent = `${MARK[n.props.status] ?? "○"} ${n.props.statement}`;
+    b.title = `${n.id} · ${n.props.status}${n.props.observed ? ` · vu : ${n.props.observed}` : ""}` +
+      `${n.props.relate ? ` · relate ${n.props.relate}, ${n.props.checked_at}` : ""} · source ${n.props.source}`;
+    b.onclick = () => pullStone(n.id);
+    return b;
+  }));
+  const broken = prem.filter((n) => n.props.status === "broken");
+  const probed = prem.filter((n) => n.props.probed);
+  const at = prem.find((n) => n.props.checked_at)?.props;
+  $("score").innerHTML = at
+    ? `${probed.length - broken.length}/${probed.length} faits revérifiés tiennent · <b>${broken.length} ne tient plus</b> · ` +
+      `${prem.length - probed.length} jamais testés <span class="when">(relate ${at.relate}, ${at.checked_at.slice(0, 10)})</span>`
+    : `${prem.length} faits sous ce code, jamais revérifiés : python -m cairn verify`;
+}
+
+let pullTimers = [];
+async function pullStone(pid) {
+  pullTimers.forEach(clearTimeout);
+  pullTimers = [];
+  const w = whatIf(await ensureDb(), pid);
+  const step = 450;
+  const lit = (ids, cls) => cy.nodes().filter((n) => ids.includes(n.id())).removeClass("dim").addClass(cls);
+  clearHits();
+  cy.elements().not(".temp").addClass("dim");
+  cy.nodes().removeClass("fallen shaken");
+  lit([pid], "fallen");
+  const last = Math.max(0, ...w.decisions.map((d) => d.wave));
+  for (let k = 1; k <= last; k++) {
+    pullTimers.push(setTimeout(() => lit(w.decisions.filter((d) => d.wave === k).map((d) => d.id), "fallen"), k * step));
+  }
+  pullTimers.push(setTimeout(() => lit(w.files, "shaken"), (last + 1) * step));
+  pullTimers.push(setTimeout(() => {
+    lit(w.work.map((x) => x.id), "shaken");
+    const on = cy.nodes(".fallen, .shaken");
+    on.edgesWith(on).removeClass("dim").addClass("hit");
+  }, (last + 2) * step));
+
+  const n = (x, one, many) => `${x} ${x > 1 ? many : one}`;
+  const statement = snap.nodes.find((x) => x.id === pid)?.props.statement ?? pid;
+  const out = document.createElement("div");
+  out.className = "cascade";
+  out.innerHTML = `<p class="if"></p><p class="sum"></p><ol></ol>`;
+  out.querySelector(".if").textContent = `Si ce fait devenait faux : « ${statement} »`;
+  out.querySelector(".sum").textContent = w.decisions.length
+    ? `${n(w.decisions.length, "décision tombe", "décisions tombent")} en ${n(last, "vague", "vagues")} · ` +
+      `${n(w.files.length, "fichier à revoir", "fichiers à revoir")} · ` +
+      `${w.tests.length ? n(w.tests.length, "test à relancer", "tests à relancer") : "aucun test ne le couvre"} · ` +
+      `≈ ${Math.round(w.minutes)} min et ${w.eur.toFixed(2)} € de travail d'agent en jeu`
+    : "Rien ne repose sur ce fait.";
+  const ol = out.querySelector("ol");
+  for (const d of w.decisions) {
+    const li = document.createElement("li");
+    li.textContent = `vague ${d.wave} · ${d.id} · ${d.summary}`;
+    ol.append(li);
+  }
+  for (const f of w.files) {
+    const li = document.createElement("li");
+    li.className = "file";
+    li.textContent = `à revoir · ${f}`;
+    ol.append(li);
+  }
+  $("out").replaceChildren(out);
+  $("fall").textContent = out.querySelector(".sum").textContent;
+  status(`cascade calculée par Relate WASM dans cet onglet · ${w.decisions.length + w.files.length} éléments`);
+  return w;
 }
 
 // ---------- live mode: claim outcomes ----------
@@ -175,7 +266,11 @@ function cell(v) {
   return typeof v === "object" ? JSON.stringify(v) : String(v);
 }
 
-function clearHits() { cy.elements().removeClass("hit dim"); }
+function clearHits() {
+  pullTimers.forEach(clearTimeout);
+  $("fall").textContent = "";
+  cy.elements().removeClass("hit dim fallen shaken");
+}
 
 function highlight(rows) {
   clearHits();

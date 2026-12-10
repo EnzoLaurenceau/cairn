@@ -6,6 +6,38 @@ from typing import Any
 
 from cairn.graph import Graph, Run
 
+# Everything that stands on a premise: the decisions it justifies, and the decisions resting on those.
+_FALLS = ("MATCH path = (:Premise {id: $p})-[:JUSTIFIES]->(:Decision)<-[:RESTS_ON*0..6]-(d:Decision) ")
+
+
+def what_if(g: Graph, premise_id: str) -> dict[str, Any]:
+    """If this premise stopped being true: what falls, wave by wave, down to files, tests and agent work."""
+    return g.atomic(lambda run: _what_if(run, premise_id))
+
+
+def _what_if(run: Run, pid: str) -> dict[str, Any]:
+    p = run("MATCH (p:Premise {id: $p}) RETURN p.statement AS statement, p.status AS status, "
+            "p.observed AS observed, p.source AS source", {"p": pid})
+    if not p:
+        return {"error": "unknown_premise", "premise": pid,
+                "known": [r["id"] for r in run("MATCH (p:Premise) RETURN p.id AS id ORDER BY id")]}
+    decisions = run(_FALLS + "RETURN d.id AS id, d.summary AS summary, min(length(path)) AS wave ORDER BY wave, id",
+                    {"p": pid})
+    files = [r["path"] for r in run(_FALLS + "MATCH (d)-[:ABOUT]->(f:Artifact) RETURN DISTINCT f.path AS path "
+                                    "ORDER BY path", {"p": pid})]
+    tests = [r["uri"] for r in run(_FALLS + "MATCH (e:Evidence {kind: 'test'})-[:SUPPORTS]->(d) "
+                                   "RETURN DISTINCT e.uri AS uri ORDER BY uri", {"p": pid})]
+    # ponytail: work at risk = a session's cost split evenly over the files it wrote; per-file token counts would be finer
+    work = run("MATCH (s:Agent {measured: true})-[:EDITED]->(f:Artifact) WHERE f.path IN $files "
+               "WITH s, count(DISTINCT f) AS hit "
+               "MATCH (s)-[:EDITED]->(w:Artifact) WITH s, hit, count(DISTINCT w) AS written "
+               "RETURN s.name AS session, hit AS files_hit, written AS files_written, "
+               "s.api_eur * hit / written AS eur_at_risk, s.wall_s * hit / written AS seconds_at_risk "
+               "ORDER BY eur_at_risk DESC", {"files": files})
+    return {"premise": pid, **p[0], "decisions": decisions, "files": files, "tests_to_rerun": tests,
+            "work_at_risk": work, "eur_at_risk": round(sum(w["eur_at_risk"] for w in work), 2),
+            "minutes_at_risk": round(sum(w["seconds_at_risk"] for w in work) / 60, 1)}
+
 
 def why(g: Graph, artifact_path: str) -> dict[str, Any]:
     """Decisions about a file (directly, or through a task that touches it), their proof and last editors."""

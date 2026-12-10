@@ -85,6 +85,45 @@ DECISIONS: list[tuple[str, str, str, str, list[str], str, tuple[str, str, str] |
 ]
 
 
+# What each decision stands on, by its position in DECISIONS (0-based).
+# JUSTIFIES: the facts about the tools it assumes. RESTS_ON: the earlier decisions it assumes.
+# A decision stands only while ALL of them hold (a conjunction, as in a justification-based TMS).
+JUSTIFIED_BY = {0: ["P-writer"], 1: ["P-atomic"], 2: ["P-nobegin"], 3: ["P-index-name"], 4: ["P-thread"],
+                5: ["P-prefilter"], 6: ["P-temporal"], 7: ["P-mcp-mount"], 9: ["P-wasm-labels"], 10: ["P-cli-path"]}
+RESTS_ON = {1: [0], 7: [0], 8: [4], 5: [3]}  # claim needs the daemon; to_thread exists because Graph blocks; ...
+
+
+def _add_premises(g: Graph, root: Path, decision_ids: list[str]) -> None:
+    """Premise nodes (with the last `cairn verify` verdict, if any) and what rests on them."""
+    from cairn.premises import PREMISES
+
+    verdicts: dict[str, Any] = {}
+    vfile = root / "history" / "premises.json"
+    if vfile.exists():
+        v = json.loads(vfile.read_text(encoding="utf-8"))
+        verdicts = {r["id"]: {**r, "checked_at": v["checked_at"], "relate": v["relate"]} for r in v["results"]}
+
+    def work(run):  # type: ignore[no-untyped-def]
+        for p in PREMISES:
+            n, _ = _spike_line(p.spike_marker)
+            r = verdicts.get(p.id, {})
+            run("CREATE (:Premise {id: $id, statement: $s, source: $src, probed: $probed, status: $st, "
+                "observed: $obs, checked_at: $at, relate: $rel})",
+                {"id": p.id, "s": p.statement, "src": f"SPIKE.md#L{n}", "probed": p.probe is not None,
+                 "st": r.get("status", "unprobed" if p.probe is None else "unchecked"), "obs": r.get("observed"),
+                 "at": r.get("checked_at"), "rel": r.get("relate")})
+        for i, prems in JUSTIFIED_BY.items():
+            for pid in prems:
+                run("MATCH (p:Premise {id: $p}), (d:Decision {id: $d}) CREATE (p)-[:JUSTIFIES]->(d)",
+                    {"p": pid, "d": decision_ids[i]})
+        for i, deps in RESTS_ON.items():
+            for j in deps:
+                run("MATCH (d:Decision {id: $d}), (e:Decision {id: $e}) CREATE (d)-[:RESTS_ON]->(e)",
+                    {"d": decision_ids[i], "e": decision_ids[j]})
+
+    g.atomic(work)
+
+
 def git_commits(root: Path) -> list[dict[str, Any]]:
     """Oldest first: hash, author, ISO date, subject, files changed (generated files left out)."""
     out = subprocess.run(["git", "-C", str(root), "log", "--reverse", "--format=@@%h|%an|%aI|%s", "--name-only"],
@@ -149,9 +188,11 @@ def build(g: Graph, root: Path = ROOT) -> dict[str, int]:
 
     g.atomic(work)
 
+    ids = []
     for summary, rationale, who, task, files, marker, proof in DECISIONS:
         agent = who if who.startswith("A-") else f"A-{who}"
         d = record_decision(g, agent, task, summary, rationale, artifact=files[0])["decision"]
+        ids.append(d)
         for extra in files[1:]:
             g.run("MATCH (d:Decision {id: $d}) MERGE (f:Artifact {path: $p}) CREATE (d)-[:ABOUT]->(f)", {"d": d, "p": extra})
         n, line = _spike_line(marker)
@@ -159,5 +200,6 @@ def build(g: Graph, root: Path = ROOT) -> dict[str, int]:
         if proof:
             attach_evidence(g, d, *proof)
 
+    _add_premises(g, root, ids)
     counts = g.run("MATCH (n) RETURN labels(n)[0] AS label, count(*) AS n ORDER BY label")
     return {r["label"]: r["n"] for r in counts}

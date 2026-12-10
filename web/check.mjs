@@ -1,7 +1,7 @@
 // `node web/check.mjs [snapshot.json]` — loads the snapshot into Relate WASM (same code as the page),
 // checks node/edge counts against the snapshot, runs the six ready-made queries. Exit 1 on any failure.
 import fs from "node:fs";
-import { openDb, exec, loadSnapshot, QUERIES } from "./graphdb.js";
+import { openDb, exec, loadSnapshot, QUERIES, whatIf } from "./graphdb.js";
 
 const file = process.argv[2] || new URL("./snapshot.json", import.meta.url);
 const snap = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -22,5 +22,19 @@ for (const q of QUERIES) {
   } catch (err) {
     fail(`${q.label}: ${err.message}`);
   }
+}
+// On a history snapshot: the cascade of every premise, as one JSON line tests/test_premises.py compares with Python.
+const premises = snap.nodes.filter((x) => x.label === "Premise").map((x) => x.id);
+if (premises.length) {
+  const all = {};
+  for (const p of premises) {
+    try {
+      const w = whatIf(db, p);
+      all[p] = { decisions: w.decisions.map((d) => [d.id, d.wave]), files: w.files, tests: w.tests, eur: Math.round(w.eur * 100) / 100 };
+    } catch (err) {
+      fail(`what-if ${p}: ${err.message}`);
+    }
+  }
+  console.log("WHATIF " + JSON.stringify(all));
 }
 process.exit(bad ? 1 : 0);

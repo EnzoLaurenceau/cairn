@@ -21,7 +21,39 @@ One process owns the store (Relate allows a single writer). Everything else is a
 Port: `CAIRN_PORT` (default 7800). Plug an agent in: `claude mcp add --transport http cairn http://localhost:7800/mcp`.
 
 The viewer also works with no daemon and no install: `python -m http.server --directory web`, then open the page. It loads
-`snapshot.json` into Relate WASM and runs the six ready-made questions and free Cypher in the tab.
+a snapshot into Relate WASM and runs the ready-made questions and free Cypher in the tab.
+
+## Cairn built Cairn: pull a stone, see what falls
+
+Code written by agents stands on decisions, and decisions stand on facts about the tools: "a Relate store accepts a
+single writer", observed once, on one version, on one machine. Nobody re-checks those facts. When one stops being true,
+nobody knows what falls.
+
+Cairn keeps that pile of stones as a graph, and the first pile it keeps is its own:
+
+    python -m cairn history     # git + history/sessions.json + the decisions of SPIKE.md -> data/cairn-history, web/history.json
+    python -m cairn verify      # asks the installed Relate every fact again, dates the verdicts, rebuilds the graph
+    python -m cairn what-if P-writer
+
+| Node | Comes from |
+|---|---|
+| `Premise` | a fact about Relate written in SPIKE.md, with a probe in `cairn/premises.py` that re-checks it (3 have no probe yet and say so) |
+| `Decision` | a design decision of SPIKE.md, pointing to its line; `JUSTIFIES` from its premises, `RESTS_ON` the decisions it assumes |
+| `Evidence` | the SPIKE.md line, plus the test or commit that backs the decision |
+| `Agent` | each agent session that built the repo, with its measured duration, tokens and API-equivalent cost |
+| `Artifact` | every file, `EDITED` by the session that wrote it and stamped with the first commit that contains it |
+
+`what-if` follows `JUSTIFIES` then `RESTS_ON*` to list the decisions that fall wave by wave, the files to revisit, the
+tests to rerun and the agent work at stake (a session's cost split evenly over the files it wrote: an estimate). The
+same Cypher runs in the browser; `tests/test_premises.py` checks that Python and Relate WASM give the same cascade for
+every premise.
+
+What `cairn verify` found on 10/12/2026, relate 1.6.0, Windows:
+- `P-cli-path` no longer holds: `relate` is now on the PATH, so the `%LOCALAPPDATA%` fallback in `scripts/proof.py` rests on a fact that changed.
+- `P-temporal` was stated too strongly in SPIKE.md: `properties(n)` returns a `Temporal` about 9 times out of 10 and a plain `datetime` otherwise. The decision (normalise both) still stands; the premise now says "can".
+
+`history/sessions.json` is a neutral format (`cairn-sessions/1`): one line per agent session with duration, tokens,
+cost and files written. Any tool that measures its sessions can write it; Cairn does not need to know how it measured.
 
 ## Proof
 

@@ -142,6 +142,44 @@ def cmd_history(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_verify(args: argparse.Namespace) -> int:
+    """Re-ask the installed Relate every fact this code was built on, then rebuild the history graph."""
+    import datetime as dt
+    import platform
+
+    from cairn.history import ROOT
+    from cairn.premises import relate_version, run_probes
+
+    results = run_probes()
+    for r in results:
+        print(f"{r['status']:9} {r['id']:14} {r['observed']}")
+    record = {"checked_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+              "relate": relate_version(), "os": platform.system(), "results": results}
+    (ROOT / "history" / "premises.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    broken = [r["id"] for r in results if r["status"] in ("broken", "error")]
+    print(f"\n{len(broken)} premise(s) no longer hold on relate {record['relate']}: {', '.join(broken) or 'none'}")
+    if broken:
+        print("see what rests on them: python -m cairn what-if " + broken[0])
+    return cmd_history(args)
+
+
+def cmd_what_if(args: argparse.Namespace) -> int:
+    from cairn.queries import what_if
+
+    with Graph(args.store) as g:
+        w = what_if(g, args.premise)
+    if "error" in w:
+        print(f"unknown premise {args.premise}. Known: {', '.join(w['known'])}", file=sys.stderr)
+        return 2
+    print(f"If this stops being true: {w['statement']}  [{w['status']}, {w['source']}]")
+    for d in w["decisions"]:
+        print(f"  wave {d['wave']}  {d['id']}  {d['summary']}")
+    print(f"  files to revisit: {', '.join(w['files']) or 'none'}")
+    print(f"  tests to rerun:   {', '.join(w['tests_to_rerun']) or 'none (nothing tests it)'}")
+    print(f"  agent work at risk: about {w['minutes_at_risk']} min and {w['eur_at_risk']} EUR (API equivalent)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="cairn")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -165,5 +203,13 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--store", default=str(HISTORY_STORE))
     h.add_argument("--out", default=str(DEFAULT_SNAPSHOT.with_name("history.json")))
     h.set_defaults(fn=cmd_history)
+    v = sub.add_parser("verify", help="re-check every fact about Relate this code rests on, then rebuild the history")
+    v.add_argument("--store", default=str(HISTORY_STORE))
+    v.add_argument("--out", default=str(DEFAULT_SNAPSHOT.with_name("history.json")))
+    v.set_defaults(fn=cmd_verify)
+    w = sub.add_parser("what-if", help="what falls if a premise stops being true (e.g. P-writer)")
+    w.add_argument("premise")
+    w.add_argument("--store", default=str(HISTORY_STORE))
+    w.set_defaults(fn=cmd_what_if)
     args = p.parse_args(argv)
     return args.fn(args)

@@ -39,6 +39,17 @@
   td { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
   td:first-child { white-space: nowrap; }
   .empty { color: var(--dim); }
+  /* the stones: one button per fact about the tools, the broken ones first */
+  #stones { display: flex; flex-direction: column; gap: 4px; }
+  .stone { text-align: left; font-size: 14px; padding: 4px 8px; }
+  .stone.broken { border-color: var(--red); color: var(--red); }
+  .stone.unprobed { border-style: dashed; color: var(--dim); }
+  #fall { margin-top: 6px; max-width: 70%; font-size: 21px; font-weight: 700; color: var(--red); }
+  #score .when { color: var(--dim); font-weight: 500; font-size: 15px; }
+  .cascade .if { margin: 0 0 4px; color: var(--dim); }
+  .cascade .sum { margin: 0 0 8px; font-size: 19px; font-weight: 700; color: var(--red); }
+  .cascade ol { margin: 0; padding-left: 18px; font-size: 14px; }
+  .cascade li.file { color: var(--dim); }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: 50vh auto; } }
 </style>
 </head>
@@ -49,6 +60,7 @@
       <h1>Cairn</h1>
       <p id="subtitle">chargement…</p>
       <div id="score"></div>
+      <div id="fall"></div>
     </div>
     <div id="legend">○ à faire · <span style="color:var(--red)">●</span> prise · ● faite · ◇ décision · ▭ fichier · - - - course perdue</div>
   </section>
@@ -65,6 +77,10 @@
       </div>
       <input id="daemon" spellcheck="false" style="margin-top:6px" aria-label="Adresse du daemon">
       <div id="status"></div>
+    </div>
+    <div id="stones-box" hidden>
+      <h2>Retirer une pierre · et si ce fait devenait faux ?</h2>
+      <div id="stones"></div>
     </div>
     <div>
       <h2>Questions prêtes · exécutées dans l'onglet par Relate WASM</h2>
