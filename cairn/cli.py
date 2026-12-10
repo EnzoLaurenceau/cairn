@@ -123,6 +123,25 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+HISTORY_STORE = DEFAULT_STORE.with_name("cairn-history")
+
+
+def cmd_history(args: argparse.Namespace) -> int:
+    """Rebuild the graph of how this repo was built, then export it for the viewer."""
+    from cairn.history import build
+
+    store = Path(args.store)
+    if store.exists():
+        shutil.rmtree(store)  # ponytail: the history store is always rebuilt from git + history/, never edited
+    with Graph(store) as g:
+        counts = build(g)
+        snap = export_snapshot(g)
+    out = Path(args.out)
+    out.write_text(json.dumps(snap, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{store}: {counts}\nwrote {out}: {len(snap['nodes'])} nodes, {len(snap['edges'])} edges")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="cairn")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -142,5 +161,9 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--out", default=None, help="default: web/snapshot.json (web/snapshot-midrun.json with --midrun)")
     e.add_argument("--midrun", action="store_true", help="export a frozen mid-race frame instead of the store")
     e.set_defaults(fn=cmd_export)
+    h = sub.add_parser("history", help="build the graph of how this repo was built (git + history/sessions.json)")
+    h.add_argument("--store", default=str(HISTORY_STORE))
+    h.add_argument("--out", default=str(DEFAULT_SNAPSHOT.with_name("history.json")))
+    h.set_defaults(fn=cmd_history)
     args = p.parse_args(argv)
     return args.fn(args)

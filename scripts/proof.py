@@ -209,7 +209,7 @@ def step_wasm(tmp: Path) -> None:
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         time.sleep(1)
-        dom = dump_dom(chrome, f"http://127.0.0.1:{port}/?selftest=1", tmp)
+        dom = dump_dom(chrome, f"http://127.0.0.1:{port}/?selftest=1&snap=snapshot.json", tmp)
     finally:
         web.kill()
     m = re.search(r'<pre id="selftest"[^>]*>(.*?)</pre>', dom, re.S)

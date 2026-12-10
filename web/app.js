@@ -227,23 +227,30 @@ function usePreset(q) {
   return runQuery();
 }
 
-// ---------- boot ----------
-function boot() {
-  $("daemon").value = params.get("daemon") ?? (location.pathname.startsWith("/viewer") ? location.origin : "http://localhost:7800");
-  for (const q of QUERIES) {
+// Buttons for the questions that fit the loaded graph: history.json has its own, the race snapshots share the rest.
+function showQueries() {
+  const snap = $("snap").value === "history.json" ? "history.json" : undefined;
+  const fit = QUERIES.filter((q) => q.snap === snap);
+  $("queries").replaceChildren(...fit.map((q) => {
     const b = document.createElement("button");
     b.textContent = q.label;
     b.onclick = () => usePreset(q);
-    $("queries").append(b);
-  }
-  $("cypher").value = QUERIES[0].cypher;
+    return b;
+  }));
+  $("cypher").value = fit[0].cypher;
+}
+
+// ---------- boot ----------
+function boot() {
+  $("daemon").value = params.get("daemon") ?? (location.pathname.startsWith("/viewer") ? location.origin : "http://localhost:7800");
   $("cypher").addEventListener("input", () => (preset = null));
   $("cypher").addEventListener("keydown", (e) => { if (e.ctrlKey && e.key === "Enter") runQuery(); });
   $("run").onclick = runQuery;
   $("clear").onclick = clearHits;
   $("live").onclick = () => setLive(!live);
-  $("snap").onchange = loadStatic;
+  $("snap").onchange = () => (showQueries(), loadStatic());
   if (params.get("snap")) $("snap").value = params.get("snap");
+  showQueries();
   initCy();
   window.addEventListener("error", (e) => { jsErrors.push(e.message); status(`erreur JS : ${e.message}`, true); });
   window.addEventListener("unhandledrejection", (e) => { jsErrors.push(String(e.reason?.message ?? e.reason)); status(`erreur : ${e.reason?.message ?? e.reason}`, true); });

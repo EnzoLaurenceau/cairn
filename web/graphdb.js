@@ -102,4 +102,49 @@ export const QUERIES = [
       "RETURN n.id AS task, n.title AS title, n.status AS status, collect(d.summary) AS decisions\n" +
       "ORDER BY task",
   },
+  // Questions about history.json: the real graph of how this repo was built (`cairn history`).
+  {
+    id: "h-why",
+    snap: "history.json",
+    label: "pourquoi server.py existe",
+    empty: "Aucune décision sur ce fichier (change le chemin dans la requête).",
+    cypher:
+      "MATCH (d:Decision)-[:ABOUT]->(f:Artifact {path: 'cairn/server.py'})\n" +
+      "OPTIONAL MATCH (a:Agent)-[:MADE]->(d)\n" +
+      "OPTIONAL MATCH (e:Evidence)-[:SUPPORTS]->(d)\n" +
+      "RETURN d.summary AS decision, d.rationale AS because, a.name AS by, collect(e.kind + ' ' + e.uri) AS proof\n" +
+      "ORDER BY decision",
+  },
+  {
+    id: "h-who",
+    snap: "history.json",
+    label: "qui a écrit quel fichier",
+    empty: "Aucune écriture enregistrée.",
+    cypher:
+      "MATCH (a:Agent)-[e:EDITED]->(f:Artifact)\n" +
+      "RETURN f.path AS file, a.name AS written_by, e.rev AS first_commit\n" +
+      "ORDER BY file",
+  },
+  {
+    id: "h-cost",
+    snap: "history.json",
+    label: "ce que chaque session a coûté",
+    empty: "Aucune session mesurée.",
+    cypher:
+      "MATCH (a:Agent {measured: true})-[:CLAIMED]->(t:Task)\n" +
+      "OPTIONAL MATCH (a)-[:EDITED]->(f:Artifact)\n" +
+      "RETURN a.name AS session, t.title AS task, a.wall_s AS seconds, a.tokens AS tokens,\n" +
+      "       a.api_eur AS api_eur, a.command_errors AS failed_commands, count(f) AS files\n" +
+      "ORDER BY api_eur DESC",
+  },
+  {
+    id: "h-unproven",
+    snap: "history.json",
+    label: "jamais prouvé par un test",
+    empty: "Chaque décision a un test ou un commit derrière elle.",
+    cypher:
+      "MATCH (d:Decision)-[:ABOUT]->(f:Artifact)\n" +
+      "WHERE NOT EXISTS { MATCH (e:Evidence)-[:SUPPORTS]->(d) WHERE e.kind IN ['test', 'commit'] }\n" +
+      "RETURN d.summary AS decision, collect(f.path) AS files",
+  },
 ];

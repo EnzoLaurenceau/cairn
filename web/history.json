@@ -1,0 +1,1821 @@
+{
+ "nodes": [
+  {
+   "id": "A-81177baa",
+   "label": "Agent",
+   "props": {
+    "api_eur": 0.25,
+    "command_errors": 0,
+    "commands": 4,
+    "id": "A-81177baa",
+    "kind": "agent",
+    "measured": true,
+    "model": "claude-sonnet-5-5",
+    "model_s": 11,
+    "name": "Plan session (first try)",
+    "requests": 4,
+    "started_at": "2026-12-09T09:24:14+00:00",
+    "tokens": 284854,
+    "tool_s": 292,
+    "wall_s": 322
+   }
+  },
+  {
+   "id": "A-abe86805",
+   "label": "Agent",
+   "props": {
+    "api_eur": 0.52,
+    "command_errors": 0,
+    "commands": 5,
+    "id": "A-abe86805",
+    "kind": "agent",
+    "measured": true,
+    "model": "claude-sonnet-5-5",
+    "model_s": 181,
+    "name": "Plan session",
+    "requests": 6,
+    "started_at": "2026-12-09T09:31:38+00:00",
+    "tokens": 484099,
+    "tool_s": 202,
+    "wall_s": 410
+   }
+  },
+  {
+   "id": "A-d16c7609",
+   "label": "Agent",
+   "props": {
+    "api_eur": 2.67,
+    "command_errors": 9,
+    "commands": 79,
+    "id": "A-d16c7609",
+    "kind": "agent",
+    "measured": true,
+    "model": "claude-sonnet-5-5",
+    "model_s": 365,
+    "name": "BUILD-1 session",
+    "requests": 73,
+    "started_at": "2026-12-09T10:25:03+00:00",
+    "tokens": 12469552,
+    "tool_s": 2356,
+    "wall_s": 3453
+   }
+  },
+  {
+   "id": "A-enzo",
+   "label": "Agent",
+   "props": {
+    "id": "A-enzo",
+    "kind": "human",
+    "name": "Enzo (git author)"
+   }
+  },
+  {
+   "id": "A-f45b259c",
+   "label": "Agent",
+   "props": {
+    "api_eur": 1.32,
+    "command_errors": 6,
+    "commands": 44,
+    "id": "A-f45b259c",
+    "kind": "agent",
+    "measured": true,
+    "model": "claude-sonnet-5-5",
+    "model_s": 197,
+    "name": "BUILD-0 session",
+    "requests": 30,
+    "started_at": "2026-12-09T10:10:04+00:00",
+    "tokens": 3700491,
+    "tool_s": 393,
+    "wall_s": 750
+   }
+  },
+  {
+   "id": "A-spike",
+   "label": "Agent",
+   "props": {
+    "id": "A-spike",
+    "kind": "agent",
+    "measured": false,
+    "name": "spike session"
+   }
+  },
+  {
+   "id": ".gitattributes",
+   "label": "Artifact",
+   "props": {
+    "path": ".gitattributes"
+   }
+  },
+  {
+   "id": ".gitignore",
+   "label": "Artifact",
+   "props": {
+    "path": ".gitignore"
+   }
+  },
+  {
+   "id": "BUILD-0.md",
+   "label": "Artifact",
+   "props": {
+    "path": "BUILD-0.md"
+   }
+  },
+  {
+   "id": "BUILD-1.md",
+   "label": "Artifact",
+   "props": {
+    "path": "BUILD-1.md"
+   }
+  },
+  {
+   "id": "DELUSIONAL.md",
+   "label": "Artifact",
+   "props": {
+    "path": "DELUSIONAL.md"
+   }
+  },
+  {
+   "id": "Makefile",
+   "label": "Artifact",
+   "props": {
+    "path": "Makefile"
+   }
+  },
+  {
+   "id": "PLAN.md",
+   "label": "Artifact",
+   "props": {
+    "path": "PLAN.md"
+   }
+  },
+  {
+   "id": "README.md",
+   "label": "Artifact",
+   "props": {
+    "path": "README.md"
+   }
+  },
+  {
+   "id": "SPIKE.md",
+   "label": "Artifact",
+   "props": {
+    "path": "SPIKE.md"
+   }
+  },
+  {
+   "id": "bench/questions.json",
+   "label": "Artifact",
+   "props": {
+    "path": "bench/questions.json"
+   }
+  },
+  {
+   "id": "bench/results.json",
+   "label": "Artifact",
+   "props": {
+    "path": "bench/results.json"
+   }
+  },
+  {
+   "id": "bench/results.txt",
+   "label": "Artifact",
+   "props": {
+    "path": "bench/results.txt"
+   }
+  },
+  {
+   "id": "bench/run_bench.py",
+   "label": "Artifact",
+   "props": {
+    "path": "bench/run_bench.py"
+   }
+  },
+  {
+   "id": "cairn/__init__.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/__init__.py"
+   }
+  },
+  {
+   "id": "cairn/__main__.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/__main__.py"
+   }
+  },
+  {
+   "id": "cairn/agents.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/agents.py"
+   }
+  },
+  {
+   "id": "cairn/cli.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/cli.py"
+   }
+  },
+  {
+   "id": "cairn/context.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/context.py"
+   }
+  },
+  {
+   "id": "cairn/embed.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/embed.py"
+   }
+  },
+  {
+   "id": "cairn/graph.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/graph.py"
+   }
+  },
+  {
+   "id": "cairn/queries.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/queries.py"
+   }
+  },
+  {
+   "id": "cairn/scenario.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/scenario.py"
+   }
+  },
+  {
+   "id": "cairn/server.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/server.py"
+   }
+  },
+  {
+   "id": "cairn/snapshot.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/snapshot.py"
+   }
+  },
+  {
+   "id": "cairn/tasks.py",
+   "label": "Artifact",
+   "props": {
+    "path": "cairn/tasks.py"
+   }
+  },
+  {
+   "id": "claude-build0-log.md",
+   "label": "Artifact",
+   "props": {
+    "path": "claude-build0-log.md"
+   }
+  },
+  {
+   "id": "claude-build1-log.md",
+   "label": "Artifact",
+   "props": {
+    "path": "claude-build1-log.md"
+   }
+  },
+  {
+   "id": "docs/COUT.md",
+   "label": "Artifact",
+   "props": {
+    "path": "docs/COUT.md"
+   }
+  },
+  {
+   "id": "package-lock.json",
+   "label": "Artifact",
+   "props": {
+    "path": "package-lock.json"
+   }
+  },
+  {
+   "id": "package.json",
+   "label": "Artifact",
+   "props": {
+    "path": "package.json"
+   }
+  },
+  {
+   "id": "pyproject.toml",
+   "label": "Artifact",
+   "props": {
+    "path": "pyproject.toml"
+   }
+  },
+  {
+   "id": "scripts/proof.py",
+   "label": "Artifact",
+   "props": {
+    "path": "scripts/proof.py"
+   }
+  },
+  {
+   "id": "spike-clone.rl",
+   "label": "Artifact",
+   "props": {
+    "path": "spike-clone.rl"
+   }
+  },
+  {
+   "id": "spike/reader_t6.py",
+   "label": "Artifact",
+   "props": {
+    "path": "spike/reader_t6.py"
+   }
+  },
+  {
+   "id": "spike/test_spike.py",
+   "label": "Artifact",
+   "props": {
+    "path": "spike/test_spike.py"
+   }
+  },
+  {
+   "id": "spike/writer_t6.py",
+   "label": "Artifact",
+   "props": {
+    "path": "spike/writer_t6.py"
+   }
+  },
+  {
+   "id": "tests/test_context.py",
+   "label": "Artifact",
+   "props": {
+    "path": "tests/test_context.py"
+   }
+  },
+  {
+   "id": "tests/test_mcp.py",
+   "label": "Artifact",
+   "props": {
+    "path": "tests/test_mcp.py"
+   }
+  },
+  {
+   "id": "tests/test_persist.py",
+   "label": "Artifact",
+   "props": {
+    "path": "tests/test_persist.py"
+   }
+  },
+  {
+   "id": "tests/test_race.py",
+   "label": "Artifact",
+   "props": {
+    "path": "tests/test_race.py"
+   }
+  },
+  {
+   "id": "tests/test_server.py",
+   "label": "Artifact",
+   "props": {
+    "path": "tests/test_server.py"
+   }
+  },
+  {
+   "id": "video/VOIX-OFF.md",
+   "label": "Artifact",
+   "props": {
+    "path": "video/VOIX-OFF.md"
+   }
+  },
+  {
+   "id": "web/app.js",
+   "label": "Artifact",
+   "props": {
+    "path": "web/app.js"
+   }
+  },
+  {
+   "id": "web/check.mjs",
+   "label": "Artifact",
+   "props": {
+    "path": "web/check.mjs"
+   }
+  },
+  {
+   "id": "web/graphdb.js",
+   "label": "Artifact",
+   "props": {
+    "path": "web/graphdb.js"
+   }
+  },
+  {
+   "id": "web/index.html",
+   "label": "Artifact",
+   "props": {
+    "path": "web/index.html"
+   }
+  },
+  {
+   "id": "web/package.json",
+   "label": "Artifact",
+   "props": {
+    "path": "web/package.json"
+   }
+  },
+  {
+   "id": "web/snapshot-midrun.json",
+   "label": "Artifact",
+   "props": {
+    "path": "web/snapshot-midrun.json"
+   }
+  },
+  {
+   "id": "web/snapshot.json",
+   "label": "Artifact",
+   "props": {
+    "path": "web/snapshot.json"
+   }
+  },
+  {
+   "id": "D-1",
+   "label": "Decision",
+   "props": {
+    "id": "D-1",
+    "rationale": "Relate allows a single writer: in the spike, 19 of 20 connections to one store were refused",
+    "status": "active",
+    "summary": "One daemon owns the store; every agent is a client over HTTP or MCP",
+    "ts": "2026-12-10T13:06:43.2475751Z"
+   }
+  },
+  {
+   "id": "D-10",
+   "label": "Decision",
+   "props": {
+    "id": "D-10",
+    "rationale": "Labels and relationship types cannot be query parameters in Relate WASM",
+    "status": "active",
+    "summary": "Load a snapshot in the browser with UNWIND, grouped by label in JavaScript",
+    "ts": "2026-12-10T13:06:44.0386055Z"
+   }
+  },
+  {
+   "id": "D-11",
+   "label": "Decision",
+   "props": {
+    "id": "D-11",
+    "rationale": "The Windows installer does not put relate on the PATH",
+    "status": "active",
+    "summary": "Look for the relate CLI in %LOCALAPPDATA% as well as on the PATH",
+    "ts": "2026-12-10T13:06:44.1509986Z"
+   }
+  },
+  {
+   "id": "D-2",
+   "label": "Decision",
+   "props": {
+    "id": "D-2",
+    "rationale": "With the single writer, the atomic claim gave exactly 1 winner out of 20 in the spike",
+    "status": "active",
+    "summary": "Claim a task with one atomic Cypher statement; a loser gets 0 rows and the winner's name",
+    "ts": "2026-12-10T13:06:43.3730976Z"
+   }
+  },
+  {
+   "id": "D-3",
+   "label": "Decision",
+   "props": {
+    "id": "D-3",
+    "rationale": "Cypher has no BEGIN or ROLLBACK, and autocommit is an attribute, not a method",
+    "status": "active",
+    "summary": "Transactions through db.autocommit = False, then commit or rollback",
+    "ts": "2026-12-10T13:06:43.4529989Z"
+   }
+  },
+  {
+   "id": "D-4",
+   "label": "Decision",
+   "props": {
+    "id": "D-4",
+    "rationale": "An unnamed vector index is created but cannot be queried by name",
+    "status": "active",
+    "summary": "Always name vector indexes",
+    "ts": "2026-12-10T13:06:43.5477356Z"
+   }
+  },
+  {
+   "id": "D-5",
+   "label": "Decision",
+   "props": {
+    "id": "D-5",
+    "rationale": "Relate connections are thread-affine: sharing one across threads fails even behind a lock",
+    "status": "active",
+    "summary": "Graph owns one dedicated thread that holds the only connection",
+    "ts": "2026-12-10T13:06:43.622422+00:00"
+   }
+  },
+  {
+   "id": "D-6",
+   "label": "Decision",
+   "props": {
+    "id": "D-6",
+    "rationale": "A WHERE after SEARCH ... SCORE is a pre-filter, so one statement gives the top-K among neighbours",
+    "status": "active",
+    "summary": "Build context from graph neighbours first, then a vector top-K in the same query",
+    "ts": "2026-12-10T13:06:43.7417549Z"
+   }
+  },
+  {
+   "id": "D-7",
+   "label": "Decision",
+   "props": {
+    "id": "D-7",
+    "rationale": "properties(n) returns Temporal objects that json.dumps cannot encode",
+    "status": "active",
+    "summary": "Turn Temporal values into ISO text before JSON",
+    "ts": "2026-12-10T13:06:43.8281068Z"
+   }
+  },
+  {
+   "id": "D-8",
+   "label": "Decision",
+   "props": {
+    "id": "D-8",
+    "rationale": "Otherwise /mcp answers with a 307 redirect, and a mounted app's lifespan never runs",
+    "status": "active",
+    "summary": "Mount the MCP app last and start its session manager in FastAPI's lifespan",
+    "ts": "2026-12-10T13:06:43.8864125Z"
+   }
+  },
+  {
+   "id": "D-9",
+   "label": "Decision",
+   "props": {
+    "id": "D-9",
+    "rationale": "They run inside the event loop and would block it while the database thread answers",
+    "status": "active",
+    "summary": "Run the synchronous MCP tools in asyncio.to_thread",
+    "ts": "2026-12-10T13:06:43.972615+00:00"
+   }
+  },
+  {
+   "id": "E-1",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "Une connexion par thread sur le même store → **un seul writer** : `OperationalError: storage locked: ...\\.relate.writer` pour les 19 perdants (le verrou est exclusif, fichier `.relate.writer`).",
+    "id": "E-1",
+    "kind": "report",
+    "uri": "SPIKE.md#L20"
+   }
+  },
+  {
+   "id": "E-10",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "**Le `WHERE` placé après `SEARCH ... SCORE AS sim` est un pré-filtre** : `LIMIT 1 ... WHERE d.id <> 0` renvoie le meilleur voisin restant, pas zéro ligne. C'est ce qui permet un « top-K parmi les voisins du graphe » en une seule requête (`get_context`).",
+    "id": "E-10",
+    "kind": "report",
+    "uri": "SPIKE.md#L50"
+   }
+  },
+  {
+   "id": "E-11",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "test_top_k_is_limited_to_the_neighbourhood",
+    "id": "E-11",
+    "kind": "test",
+    "uri": "tests/test_context.py"
+   }
+  },
+  {
+   "id": "E-12",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "`properties(n)` renvoie les datetimes sous forme d'objets `Temporal` (pas de `datetime` Python) alors qu'une colonne `n.at` renvoie un `datetime`. Sans conversion, `json.dumps` échoue : normalisé dans `graph._run`.",
+    "id": "E-12",
+    "kind": "report",
+    "uri": "SPIKE.md#L53"
+   }
+  },
+  {
+   "id": "E-13",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "**FastMCP + FastAPI** : `FastMCP.streamable_http_app()` se monte en dernier (`app.mount(\"/\", mcp_app)`) pour que `/mcp` réponde sans redirection 307 ; son `session_manager.run()` doit être lancé dans le lifespan de FastAPI (un `Mount` ne lance pas le lifespan de la sous-app). `st",
+    "id": "E-13",
+    "kind": "report",
+    "uri": "SPIKE.md#L61"
+   }
+  },
+  {
+   "id": "E-14",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "the official MCP client lists the tools, then runs a claim race and get_context",
+    "id": "E-14",
+    "kind": "test",
+    "uri": "tests/test_mcp.py"
+   }
+  },
+  {
+   "id": "E-15",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "Les outils MCP synchrones tournent **dans la boucle d'événements** : ils sont enveloppés dans `asyncio.to_thread` (le `Graph` bloque jusqu'à la réponse de son thread db).",
+    "id": "E-15",
+    "kind": "report",
+    "uri": "SPIKE.md#L62"
+   }
+  },
+  {
+   "id": "E-16",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "**WASM** : `execute(query, paramsJson)` renvoie une enveloppe JSON (`error` non nul = échec, pas d'exception). `UNWIND $rows AS r CREATE (n:Label) SET n = r.props` charge un snapshot ; label et type de relation ne se paramètrent pas (regroupement côté JS, noms validés par regex).",
+    "id": "E-16",
+    "kind": "report",
+    "uri": "SPIKE.md#L64"
+   }
+  },
+  {
+   "id": "E-17",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "viewer runs the ready-made questions in headless Chrome (make proof)",
+    "id": "E-17",
+    "kind": "commit",
+    "uri": "82da110"
+   }
+  },
+  {
+   "id": "E-18",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "Le CLI `relate` n'est pas sur le PATH Windows après installation (`%LOCALAPPDATA%\\Programs\\relate\\relate.exe`) : `scripts/proof.py` le cherche aussi là, ou via `CAIRN_RELATE`.",
+    "id": "E-18",
+    "kind": "report",
+    "uri": "SPIKE.md#L65"
+   }
+  },
+  {
+   "id": "E-2",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "id": "E-2",
+    "kind": "commit",
+    "uri": "82da110"
+   }
+  },
+  {
+   "id": "E-3",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "Une fois le writer unique acquis, la prise de tâche atomique (`WHERE status='todo' SET status='claimed'`) donne **exactement 1 gagnant sur 20** — le invariant tient.",
+    "id": "E-3",
+    "kind": "report",
+    "uri": "SPIKE.md#L21"
+   }
+  },
+  {
+   "id": "E-4",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "0 double claims over 10,000 interleavings (commit 9d38b4c)",
+    "id": "E-4",
+    "kind": "test",
+    "uri": "tests/test_race.py"
+   }
+  },
+  {
+   "id": "E-5",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "API Python DB-API : `db.autocommit` est un **attribut booléen** (pas une méthode !), puis `db.commit()` / `db.rollback()`.",
+    "id": "E-5",
+    "kind": "report",
+    "uri": "SPIKE.md#L26"
+   }
+  },
+  {
+   "id": "E-6",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "committed writes and claims are still there after close and reopen",
+    "id": "E-6",
+    "kind": "test",
+    "uri": "tests/test_persist.py"
+   }
+  },
+  {
+   "id": "E-7",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "`CREATE VECTOR INDEX FOR (d:Decision) ON (d.emb)` sans nom marche mais l'index est inutilisable par `queryNodes` par nom → **toujours nommer les index**.",
+    "id": "E-7",
+    "kind": "report",
+    "uri": "SPIKE.md#L32"
+   }
+  },
+  {
+   "id": "E-8",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "**Une connexion partagée entre threads ne marche pas**, même avec un lock : `ProgrammingError ... thread-affine (DB-API threadsafety = 1)` dès qu'un autre thread l'utilise. Contournement dans `cairn/graph.py` : `Graph` possède UN thread dédié (`ThreadPoolExecutor(max_workers=1)`)",
+    "id": "E-8",
+    "kind": "report",
+    "uri": "SPIKE.md#L49"
+   }
+  },
+  {
+   "id": "E-9",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "feat: coeur Cairn (graph, claim atomique, contexte, workers, CLI) + tests",
+    "id": "E-9",
+    "kind": "commit",
+    "uri": "e714c8f"
+   }
+  },
+  {
+   "id": "R-cairn",
+   "label": "Run",
+   "props": {
+    "goal": "Build Cairn for the Relate by Neo4j hackathon",
+    "id": "R-cairn"
+   }
+  },
+  {
+   "id": "T-core",
+   "label": "Task",
+   "props": {
+    "brief": "BUILD-0.md",
+    "id": "T-core",
+    "priority": 1,
+    "status": "done",
+    "title": "Build the core: graph, atomic claim, context",
+    "version": 1
+   }
+  },
+  {
+   "id": "T-daemon",
+   "label": "Task",
+   "props": {
+    "brief": "BUILD-1.md",
+    "id": "T-daemon",
+    "priority": 1,
+    "status": "done",
+    "title": "Build the daemon (HTTP + MCP) and the browser viewer",
+    "version": 1
+   }
+  },
+  {
+   "id": "T-plan",
+   "label": "Task",
+   "props": {
+    "brief": "PLAN.md",
+    "id": "T-plan",
+    "priority": 1,
+    "status": "done",
+    "title": "Write the battle plan",
+    "version": 1
+   }
+  },
+  {
+   "id": "T-spike",
+   "label": "Task",
+   "props": {
+    "brief": "SPIKE.md",
+    "id": "T-spike",
+    "priority": 1,
+    "status": "done",
+    "title": "Check what Relate can do (8 tests)",
+    "version": 1
+   }
+  }
+ ],
+ "edges": [
+  {
+   "source": "D-1",
+   "target": "T-spike",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-1",
+   "target": "cairn/graph.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-1",
+   "target": "cairn/server.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-10",
+   "target": "T-daemon",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-10",
+   "target": "web/graphdb.js",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-11",
+   "target": "T-daemon",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-11",
+   "target": "scripts/proof.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-2",
+   "target": "T-spike",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-2",
+   "target": "cairn/server.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-2",
+   "target": "cairn/tasks.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-3",
+   "target": "T-spike",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-3",
+   "target": "cairn/graph.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-4",
+   "target": "T-spike",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-4",
+   "target": "cairn/graph.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-5",
+   "target": "T-core",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-5",
+   "target": "cairn/graph.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-6",
+   "target": "T-core",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-6",
+   "target": "cairn/context.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-7",
+   "target": "T-core",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-7",
+   "target": "cairn/graph.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-8",
+   "target": "T-daemon",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-8",
+   "target": "cairn/server.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-9",
+   "target": "T-daemon",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-9",
+   "target": "cairn/server.py",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "A-81177baa",
+   "target": "T-plan",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T09:24:14+00:00"
+   }
+  },
+  {
+   "source": "A-abe86805",
+   "target": "T-plan",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T09:31:38+00:00"
+   }
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "T-daemon",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T10:25:03+00:00"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "T-core",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-09T10:10:04+00:00"
+   }
+  },
+  {
+   "source": "A-spike",
+   "target": "T-spike",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-10T13:06:43.1879763Z"
+   }
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "README.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:22:36+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "cairn/queries.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:22:36+00:00",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "cairn/server.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:22:36+00:00",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "scripts/proof.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:22:36+00:00",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "web/app.js",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:22:36+00:00",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "web/graphdb.js",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:22:36+00:00",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "web/index.html",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:22:36+00:00",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": ".gitattributes",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:20:40+01:00",
+    "note": "feat: coeur Cairn (graph, claim atomique, contexte, workers, CLI) + tests + store de demo",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": ".gitignore",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:09:50+01:00",
+    "note": "chore: gitignore + purge node_modules/spike-stores du repo",
+    "rev": "0f2135d"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "BUILD-0.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:25:53+01:00",
+    "note": "docs: briefs de build et rapport de session core",
+    "rev": "8ad98b2"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "BUILD-1.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:25:53+01:00",
+    "note": "docs: briefs de build et rapport de session core",
+    "rev": "8ad98b2"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "DELUSIONAL.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:18:19+01:00",
+    "note": "plan: delusional target — 1er prix, preuves mesurées (bench 10x, race 10k, make proof)",
+    "rev": "127f61b"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "PLAN.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:40:09+01:00",
+    "note": "plan: battle plan Relate by Neo4j hackathon (Cairn)",
+    "rev": "958ee8e"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "SPIKE.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:09:25+01:00",
+    "note": "spike: 8 tests Relate valides + decisions de design (SPIKE.md)",
+    "rev": "c8c364d"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "bench/questions.json",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "bench/results.json",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "bench/results.txt",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "bench/run_bench.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "cairn/snapshot.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "claude-build0-log.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:25:53+01:00",
+    "note": "docs: briefs de build et rapport de session core",
+    "rev": "8ad98b2"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "claude-build1-log.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "docs/COUT.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T13:53:31+01:00",
+    "note": "docs: ce que Cairn a coute a construire (temps, tokens, euros, energie)",
+    "rev": "d94d943"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "package-lock.json",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:09:25+01:00",
+    "note": "spike: 8 tests Relate valides + decisions de design (SPIKE.md)",
+    "rev": "c8c364d"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "package.json",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:09:25+01:00",
+    "note": "spike: 8 tests Relate valides + decisions de design (SPIKE.md)",
+    "rev": "c8c364d"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "spike-clone.rl",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:09:25+01:00",
+    "note": "spike: 8 tests Relate valides + decisions de design (SPIKE.md)",
+    "rev": "c8c364d"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "spike/reader_t6.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:09:25+01:00",
+    "note": "spike: 8 tests Relate valides + decisions de design (SPIKE.md)",
+    "rev": "c8c364d"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "spike/test_spike.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:09:25+01:00",
+    "note": "spike: 8 tests Relate valides + decisions de design (SPIKE.md)",
+    "rev": "c8c364d"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "spike/writer_t6.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T11:09:25+01:00",
+    "note": "spike: 8 tests Relate valides + decisions de design (SPIKE.md)",
+    "rev": "c8c364d"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "tests/test_mcp.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "tests/test_server.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "video/VOIX-OFF.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "web/check.mjs",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "web/package.json",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "web/snapshot-midrun.json",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-enzo",
+   "target": "web/snapshot.json",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T12:17:35+01:00",
+    "note": "feat: daemon HTTP+MCP, viewer WASM live, make proof, make bench",
+    "rev": "82da110"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "Makefile",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "README.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "cairn/__init__.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "cairn/__main__.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "cairn/agents.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "cairn/cli.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "cairn/context.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "cairn/embed.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "cairn/graph.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "cairn/scenario.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "cairn/tasks.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "pyproject.toml",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "tests/test_context.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "tests/test_persist.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "tests/test_race.py",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-09T10:22:33+00:00",
+    "rev": "e714c8f"
+   }
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "D-10",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "D-11",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "D-8",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-d16c7609",
+   "target": "D-9",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "D-5",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "D-6",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-f45b259c",
+   "target": "D-7",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-spike",
+   "target": "D-1",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-spike",
+   "target": "D-2",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-spike",
+   "target": "D-3",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-spike",
+   "target": "D-4",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "R-cairn",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "T-daemon",
+   "target": "R-cairn",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "T-plan",
+   "target": "R-cairn",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "T-spike",
+   "target": "R-cairn",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "E-1",
+   "target": "D-1",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-10",
+   "target": "D-6",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-11",
+   "target": "D-6",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-12",
+   "target": "D-7",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-13",
+   "target": "D-8",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-14",
+   "target": "D-8",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-15",
+   "target": "D-9",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-16",
+   "target": "D-10",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-17",
+   "target": "D-10",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-18",
+   "target": "D-11",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-2",
+   "target": "D-1",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-3",
+   "target": "D-2",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-4",
+   "target": "D-2",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-5",
+   "target": "D-3",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-6",
+   "target": "D-3",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-7",
+   "target": "D-4",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-8",
+   "target": "D-5",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-9",
+   "target": "D-5",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "BUILD-0.md",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "Makefile",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "README.md",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "cairn/__init__.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "cairn/__main__.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "cairn/agents.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "cairn/cli.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "cairn/context.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "cairn/embed.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "cairn/graph.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "cairn/scenario.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "cairn/tasks.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "pyproject.toml",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "tests/test_context.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "tests/test_persist.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-core",
+   "target": "tests/test_race.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-daemon",
+   "target": "BUILD-1.md",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-daemon",
+   "target": "README.md",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-daemon",
+   "target": "cairn/queries.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-daemon",
+   "target": "cairn/server.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-daemon",
+   "target": "scripts/proof.py",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-daemon",
+   "target": "web/app.js",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-daemon",
+   "target": "web/graphdb.js",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-daemon",
+   "target": "web/index.html",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-plan",
+   "target": "PLAN.md",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "T-spike",
+   "target": "SPIKE.md",
+   "type": "TOUCHES",
+   "props": {}
+  }
+ ]
+}
