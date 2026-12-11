@@ -40,6 +40,31 @@ Port: `CAIRN_PORT` (default 7800). Plug an agent in: `claude mcp add --transport
 The viewer also works with no daemon and no install: `python -m http.server --directory web`, then open the page. It loads
 a snapshot into Relate WASM and runs the ready-made questions and free Cypher in the tab.
 
+## How it uses Relate
+
+- **Mode: directory**, `data/cairn-store/`, for the daemon. Why: one process writes (Relate allows a single writer) while
+  other processes read the same store live with `relate --read-only=live`, and the WAL is fsynced, so a hard kill loses
+  nothing (both measured in `scripts/proof.py`).
+- **Single file** for handing the graph over: `relate clone` turns the directory into one `cairn.rl` that answers the
+  same counts.
+- **In memory, in the browser** (Relate WASM 1.6.0): the scanner builds a fresh graph per scan in the tab, and the viewer
+  loads a snapshot. Nothing to install, nothing leaves the tab except the registry and OSV lookups.
+- **What the graph models.** Agent teams: `Agent`, `Task`, `Decision`, `Evidence`, `Artifact`, `Run`, linked by
+  `CLAIMED`, `DEPENDS_ON`, `MADE`, `ABOUT`, `SUPPORTS`, `CONTRADICTS`, `SUPERSEDES`, `REFUTES`, `EDITED`, `TOUCHES`,
+  `PART_OF`. Decisions and evidence carry 64-dimension vectors (cosine HNSW index) so `get_context` mixes vector search
+  with traversal. Scanner: dependencies (stones), the files that import them, and the imports between files, so a
+  Cypher pass can walk from a moved stone to every file standing on it, wave by wave.
+
+## Where the data lives
+
+`data/cairn-store/` is the committed demo store (41 nodes, 87 relationships). Inspect it without starting anything:
+
+    relate -d data/cairn-store --read-only "MATCH (n) RETURN labels(n), count(*)"
+    relate -d data/cairn-store --read-only "MATCH ()-[r]->() RETURN type(r), count(*)"
+
+`web/snapshot.json` is the same graph for the in-browser viewer; `history/` holds the premises and sessions of how
+Cairn itself was built.
+
 ## Cairn built Cairn: pull a stone, see what falls
 
 Code written by agents stands on decisions, and decisions stand on facts about the tools: "a Relate store accepts a
@@ -105,8 +130,11 @@ The 10x target is therefore met once the history holds about 10 runs, not on the
 ## What was not checked yet
 
 - A session with Claude Code itself. MCP was exercised with the official Python MCP client and with `curl` only.
-- Docker, a clean clone on another machine, GitHub Pages deployment, CI.
+- Docker.
 - The viewer in browsers other than Chrome.
+
+Checked since the first version: a clean clone runs the tests on Linux, macOS and Windows in CI
+(`.github/workflows/`), and both pages are served by GitHub Pages.
 
 ## Layout
 

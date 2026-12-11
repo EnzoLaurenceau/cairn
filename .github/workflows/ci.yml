@@ -22,3 +22,4 @@ jobs:
         with: { node-version: "22" }
       - name: scanner (parsers + one live scan)
         run: node web/scan-check.mjs pallets/flask
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

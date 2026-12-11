@@ -25,9 +25,14 @@ console.log("unit checks: ok");
 
 const db = await openDb(fs.readFileSync(new URL("./vendor/relate_bg.wasm", import.meta.url)));
 let failed = 0;
+// CI runners share IPs, so the 60 unauthenticated GitHub calls an hour run out; CI passes its own token.
+const token = process.env.GITHUB_TOKEN;
+const ghFetch = (url, opts = {}) => token && String(url).startsWith("https://api.github.com/")
+  ? fetch(url, { ...opts, headers: { ...opts.headers, Authorization: `Bearer ${token}` } })
+  : fetch(url, opts);
 for (const target of process.argv.slice(2)) {
   try {
-    const r = await scan(target, { onStep: (s) => console.log("  ·", s) });
+    const r = await scan(target, { fetch: ghFetch, onStep: (s) => console.log("  ·", s) });
     load(db, r);
     const s = summary(db);
     console.log(`${target}: ${r.deps.length} stones, ${s.stones.length} moved, ${s.filesStanding} of ${r.sourcesRead} files stand on them (${r.seconds.toFixed(1)} s)`);
