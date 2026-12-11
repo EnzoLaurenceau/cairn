@@ -62,8 +62,10 @@ a snapshot into Relate WASM and runs the ready-made questions and free Cypher in
   `CLAIMED`, `DEPENDS_ON`, `MADE`, `ABOUT`, `SUPPORTS`, `CONTRADICTS`, `SUPERSEDES`, `REFUTES`, `EDITED`, `TOUCHES`,
   `PART_OF`. Decisions and evidence carry 64-dimension vectors (cosine HNSW index) so `get_context` mixes vector search
   with traversal. Scanner: `(:Premise)-[:JUSTIFIES]->(:Artifact)` for a dependency and the files that import it, and
-  `(:Artifact)-[:IMPORTS]->(:Artifact)` between files, so one Cypher pass (`IMPORTS*1..5`) walks from a moved stone to
-  every file standing on it, wave by wave.
+  `(:Artifact)-[:IMPORTS]->(:Artifact)` between files. Cairn walks from a moved stone to every file standing on it, one
+  `IMPORTS` hop per wave; `scan-check` proves the waves equal those of the single `IMPORTS*1..5` query it replaced,
+  which took 1.5 to 4 s per stone in the tab on flask against a few ms now. The page's Cypher panel prints each query
+  Relate ran, with its rows and Relate's own timing.
 
 ## Where the data lives
 

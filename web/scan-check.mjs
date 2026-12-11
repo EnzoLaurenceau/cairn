@@ -2,8 +2,8 @@
 // Unit checks first (parsers, verdicts, imports), so a broken parser fails even when the network is down. Exit 1 on any failure.
 import fs from "node:fs";
 import assert from "node:assert/strict";
-import { openDb } from "./graphdb.js";
-import { agentBrief, shareText, scan, load, falls, summary, ran, parseRepo, parseRequirements, parsePackageJson, parsePyproject, importsOf, verdict } from "./scan-core.js";
+import { openDb, exec } from "./graphdb.js";
+import { agentBrief, shareText, scan, load, falls, summary, ran, FALLS_DIRECT, FALLS_CHAIN, parseRepo, parseRequirements, parsePackageJson, parsePyproject, importsOf, verdict } from "./scan-core.js";
 
 assert.deepEqual(parseRepo("https://github.com/psf/requests"), { owner: "psf", repo: "requests" });
 assert.deepEqual(parseRepo("psf/requests.git"), { owner: "psf", repo: "requests" });
@@ -36,9 +36,15 @@ for (const target of process.argv.slice(2)) {
     load(db, r);
     ran.length = 0;
     const s = summary(db);
-    // The Cypher panel must show real runs: one summary query, then two per moved stone, each timed by Relate.
-    assert.equal(ran.length, 1 + 2 * s.stones.length, "every read query is logged for the Cypher panel");
+    // The Cypher panel must show real runs: the summary query, then at least one per moved stone, each timed by Relate.
+    assert.ok(ran.length >= 1 + s.stones.length, "every read query is logged for the Cypher panel");
     assert.ok(ran.every((x) => Number.isFinite(x.ms) && x.ms >= 0 && Number.isInteger(x.rows)), "each logged query has Relate's timing and a row count");
+    // The fast wave walk must give exactly the waves of the single variable-length query it replaced.
+    for (const st of s.stones) {
+      const ref = new Map(exec(db, FALLS_DIRECT, { p: st.id }).rows.map((x) => [x.path, 1]));
+      for (const { path, wave } of exec(db, FALLS_CHAIN, { p: st.id }).rows) if (!ref.has(path) || wave < ref.get(path)) ref.set(path, wave);
+      assert.deepEqual(new Map(falls(db, st.id).map((x) => [x.path, x.wave])), ref, `waves of ${st.id} match FALLS_CHAIN`);
+    }
     console.log(`${target}: ${r.deps.length} stones, ${s.stones.length} moved, ${s.filesStanding} of ${r.sourcesRead} files stand on them (${r.seconds.toFixed(1)} s)`);
     for (const st of s.stones.slice(0, 5)) {
       const d = r.deps.find((x) => `P-${x.eco}:${x.name}` === st.id);

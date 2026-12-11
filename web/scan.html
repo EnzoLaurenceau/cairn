@@ -85,7 +85,7 @@
 <script src="vendor/cytoscape.min.js"></script>
 <script type="module">
 import { openDb } from "./graphdb.js";
-import { scan, load, falls, summary, agentBrief, shareText, ran, FALLS_DIRECT, FALLS_CHAIN } from "./scan-core.js";
+import { scan, load, falls, summary, agentBrief, shareText, ran, FALLS_DIRECT, FALLS_STEP } from "./scan-core.js";
 
 const $ = (id) => document.getElementById(id);
 const dbP = openDb();
@@ -101,12 +101,12 @@ const copy = async (text, what) => {
   $("copied").textContent = "this browser blocks copying: the text below is selected, press Ctrl+C";
 };
 
-$("cypher").textContent = FALLS_DIRECT + "\n\n" + FALLS_CHAIN.replace(" RETURN", "\nRETURN");
+$("cypher").textContent = FALLS_DIRECT + "\n\n" + FALLS_STEP.replace(" RETURN", "\nRETURN") + "\n  (once per wave, from the files already fallen)";
 // The panel prints what Relate actually ran for the picked stone: query, parameters, rows and Relate's own timing.
 const showCypher = (mine) => {
   const total = ran.reduce((t, x) => t + x.ms, 0);
   $("cypher").textContent = `${ran.length} read queries so far on this scan, ${total.toFixed(1)} ms inside Relate, all in this tab.\n\n` +
-    mine.map((x) => `${x.query.replace(" RETURN", "\nRETURN")}\n  params ${JSON.stringify(x.params)} · ${x.rows} row${x.rows === 1 ? "" : "s"} · ${x.ms.toFixed(1)} ms${x.cached ? " · plan cached" : ""}`).join("\n\n");
+    mine.map((x) => `${x.query.replace(" RETURN", "\nRETURN")}\n  params ${JSON.stringify(x.params, (k, v) => (Array.isArray(v) ? `${v.length} paths` : v))} · ${x.rows} row${x.rows === 1 ? "" : "s"} · ${x.ms.toFixed(1)} ms${x.cached ? " · plan cached" : ""}`).join("\n\n");
 };
 
 $("find").oninput = (e) => { const q = e.target.value.trim().toLowerCase(); document.querySelectorAll(".stone").forEach((el) => (el.hidden = !!q && !el.dataset.name.includes(q))); };
@@ -170,8 +170,9 @@ function render() {
 function pick(id, el) {
   document.querySelectorAll(".stone.on").forEach((x) => x.classList.remove("on"));
   el.classList.add("on");
+  const from = ran.length;
   const fl = falls(current.db, id);
-  showCypher(ran.slice(-2));
+  showCypher(ran.slice(from));
   picked = { d: current.deps.find((x) => `P-${x.eco}:${x.name}` === id), fl };
   const maxW = Math.max(0, ...fl.map((x) => x.wave));
   const byWave = Map.groupBy(fl, (x) => x.wave);

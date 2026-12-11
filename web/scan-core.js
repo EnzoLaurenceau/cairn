@@ -224,6 +224,9 @@ export async function scan(input, { fetch: f = fetch, onStep = () => {} } = {}) 
 // What falls if this stone moved: the files that import it (wave 1), then every file importing those, transitively.
 // The path length counts the JUSTIFIES edge, so a file that imports the package directly is wave 1.
 export const FALLS_DIRECT = "MATCH (p:Premise {id: $p})-[:JUSTIFIES]->(f:Artifact) RETURN DISTINCT f.path AS path";
+// One import hop per wave, from the files already fallen. Same waves as FALLS_CHAIN (scan-check compares them), but the
+// variable-length match starts from every file of the repo: 1.5 to 4 s per stone in the tab on flask, this takes ms.
+export const FALLS_STEP = "MATCH (g:Artifact)-[:IMPORTS]->(f:Artifact) WHERE f.path IN $frontier RETURN DISTINCT g.path AS path";
 export const FALLS_CHAIN = "MATCH chain = (g:Artifact)-[:IMPORTS*1..5]->(f:Artifact)<-[:JUSTIFIES]-(p:Premise {id: $p}) " +
   "RETURN g.path AS path, min(length(chain)) AS wave";
 
@@ -239,7 +242,11 @@ const q = (db, query, params) => {
 
 export function falls(db, premiseId) {
   const wave = new Map(q(db, FALLS_DIRECT, { p: premiseId }).rows.map((r) => [r.path, 1]));
-  for (const { path, wave: w } of q(db, FALLS_CHAIN, { p: premiseId }).rows) if (!wave.has(path) || w < wave.get(path)) wave.set(path, w);
+  let frontier = [...wave.keys()];
+  for (let w = 2; w <= 6 && frontier.length; w++) { // wave 6 = 5 import hops, the same bound as FALLS_CHAIN
+    frontier = q(db, FALLS_STEP, { frontier }).rows.map((r) => r.path).filter((p) => !wave.has(p));
+    frontier.forEach((p) => wave.set(p, w));
+  }
   return [...wave].map(([path, w]) => ({ path, wave: w })).sort((a, b) => a.wave - b.wave || a.path.localeCompare(b.path));
 }
 
