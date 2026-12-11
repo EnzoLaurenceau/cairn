@@ -85,7 +85,7 @@
 <script src="vendor/cytoscape.min.js"></script>
 <script type="module">
 import { openDb } from "./graphdb.js";
-import { scan, load, falls, summary, agentBrief, shareText, FALLS_DIRECT, FALLS_CHAIN } from "./scan-core.js";
+import { scan, load, falls, summary, agentBrief, shareText, ran, FALLS_DIRECT, FALLS_CHAIN } from "./scan-core.js";
 
 const $ = (id) => document.getElementById(id);
 const dbP = openDb();
@@ -102,6 +102,12 @@ const copy = async (text, what) => {
 };
 
 $("cypher").textContent = FALLS_DIRECT + "\n\n" + FALLS_CHAIN.replace(" RETURN", "\nRETURN");
+// The panel prints what Relate actually ran for the picked stone: query, parameters, rows and Relate's own timing.
+const showCypher = (mine) => {
+  const total = ran.reduce((t, x) => t + x.ms, 0);
+  $("cypher").textContent = `${ran.length} read queries so far on this scan, ${total.toFixed(1)} ms inside Relate, all in this tab.\n\n` +
+    mine.map((x) => `${x.query.replace(" RETURN", "\nRETURN")}\n  params ${JSON.stringify(x.params)} · ${x.rows} row${x.rows === 1 ? "" : "s"} · ${x.ms.toFixed(1)} ms${x.cached ? " · plan cached" : ""}`).join("\n\n");
+};
 
 $("find").oninput = (e) => { const q = e.target.value.trim().toLowerCase(); document.querySelectorAll(".stone").forEach((el) => (el.hidden = !!q && !el.dataset.name.includes(q))); };
 document.querySelectorAll(".examples a").forEach((a) => a.onclick = () => { $("repo").value = a.dataset.r; run(); });
@@ -118,6 +124,7 @@ async function run() {
   try {
     const [db, r] = await Promise.all([dbP, scan(input, { onStep: (s) => ($("steps").textContent += "· " + s + "\n") })]);
     load(db, r);
+    ran.length = 0;
     const s = summary(db);
     current = { ...r, db, s };
     history.replaceState(null, "", `?repo=${r.owner}/${r.repo}`);
@@ -150,6 +157,7 @@ function render() {
     el.querySelector(".w").innerHTML = `<span class="tag">observed</span>`;
     el.querySelector(".w").append(d.why);
     el.dataset.name = d.name.toLowerCase();
+    el.setAttribute("aria-label", `${d.name} ${d.version || ""}: ${d.status}, observed. ${d.why}.` + (n !== undefined ? ` ${n} file${n === 1 ? "" : "s"} stand on it.` : ""));
     el.querySelector(".f").textContent = `${d.eco} · ${d.file}` + (n !== undefined ? ` · ${n} file${n === 1 ? "" : "s"} stand on it` : "");
     el.onclick = () => pick(id, el);
     $("stones").append(el);
@@ -163,6 +171,7 @@ function pick(id, el) {
   document.querySelectorAll(".stone.on").forEach((x) => x.classList.remove("on"));
   el.classList.add("on");
   const fl = falls(current.db, id);
+  showCypher(ran.slice(-2));
   picked = { d: current.deps.find((x) => `P-${x.eco}:${x.name}` === id), fl };
   const maxW = Math.max(0, ...fl.map((x) => x.wave));
   const byWave = Map.groupBy(fl, (x) => x.wave);

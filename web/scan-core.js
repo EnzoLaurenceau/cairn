@@ -229,15 +229,23 @@ export const FALLS_CHAIN = "MATCH chain = (g:Artifact)-[:IMPORTS*1..5]->(f:Artif
 
 export function load(db, result) { loadSnapshot(db, result.snap); }
 
+// Every read query the page ran, with Relate's own row count and timing, so the Cypher panel shows real runs, not a listing.
+export const ran = [];
+const q = (db, query, params) => {
+  const r = exec(db, query, params);
+  ran.push({ query, params, rows: r.rows.length, ms: r.elapsed_ms, cached: r.plan_cache === "hit" });
+  return r;
+};
+
 export function falls(db, premiseId) {
-  const wave = new Map(exec(db, FALLS_DIRECT, { p: premiseId }).rows.map((r) => [r.path, 1]));
-  for (const { path, wave: w } of exec(db, FALLS_CHAIN, { p: premiseId }).rows) if (!wave.has(path) || w < wave.get(path)) wave.set(path, w);
+  const wave = new Map(q(db, FALLS_DIRECT, { p: premiseId }).rows.map((r) => [r.path, 1]));
+  for (const { path, wave: w } of q(db, FALLS_CHAIN, { p: premiseId }).rows) if (!wave.has(path) || w < wave.get(path)) wave.set(path, w);
   return [...wave].map(([path, w]) => ({ path, wave: w })).sort((a, b) => a.wave - b.wave || a.path.localeCompare(b.path));
 }
 
 // Every stone that moved, with how many files stand on it: one Cypher pass, in the tab.
 export function summary(db) {
-  const moved = exec(db, "MATCH (p:Premise) WHERE p.status IN ['broken', 'drifted'] RETURN p.id AS id, p.status AS status ORDER BY status, id").rows;
+  const moved = q(db, "MATCH (p:Premise) WHERE p.status IN ['broken', 'drifted'] RETURN p.id AS id, p.status AS status ORDER BY status, id").rows;
   const fallen = new Set();
   const stones = moved.map(({ id, status }) => { const fl = falls(db, id); fl.forEach((x) => fallen.add(x.path)); return { id, status, files: fl.length }; });
   return { stones, filesStanding: fallen.size };

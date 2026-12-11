@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import { openDb } from "./graphdb.js";
-import { agentBrief, shareText, scan, load, falls, summary, parseRepo, parseRequirements, parsePackageJson, parsePyproject, importsOf, verdict } from "./scan-core.js";
+import { agentBrief, shareText, scan, load, falls, summary, ran, parseRepo, parseRequirements, parsePackageJson, parsePyproject, importsOf, verdict } from "./scan-core.js";
 
 assert.deepEqual(parseRepo("https://github.com/psf/requests"), { owner: "psf", repo: "requests" });
 assert.deepEqual(parseRepo("psf/requests.git"), { owner: "psf", repo: "requests" });
@@ -34,7 +34,11 @@ for (const target of process.argv.slice(2)) {
   try {
     const r = await scan(target, { fetch: ghFetch, onStep: (s) => console.log("  ·", s) });
     load(db, r);
+    ran.length = 0;
     const s = summary(db);
+    // The Cypher panel must show real runs: one summary query, then two per moved stone, each timed by Relate.
+    assert.equal(ran.length, 1 + 2 * s.stones.length, "every read query is logged for the Cypher panel");
+    assert.ok(ran.every((x) => Number.isFinite(x.ms) && x.ms >= 0 && Number.isInteger(x.rows)), "each logged query has Relate's timing and a row count");
     console.log(`${target}: ${r.deps.length} stones, ${s.stones.length} moved, ${s.filesStanding} of ${r.sourcesRead} files stand on them (${r.seconds.toFixed(1)} s)`);
     for (const st of s.stones.slice(0, 5)) {
       const d = r.deps.find((x) => `P-${x.eco}:${x.name}` === st.id);
