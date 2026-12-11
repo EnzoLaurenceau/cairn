@@ -72,7 +72,7 @@
   <section id="result">
     <div class="verdict" id="verdict"></div>
     <div class="sub" id="sub"></div>
-    <div class="share" style="margin:0 0 18px"><button id="brief" type="button">Copy agent brief for this stone</button><button id="files" type="button">Copy its files, by wave</button><button id="card" type="button">Copy shareable summary</button><button id="copy" type="button">Copy a link to this result</button><span id="copied" class="sub" style="margin:0"></span></div>
+    <div class="share" style="margin:0 0 18px"><button id="brief" type="button">Copy agent brief for this stone</button><button id="files" type="button">Copy its files, by wave</button><button id="card" type="button">Copy shareable summary</button><button id="share" type="button">Share your cairn (image)</button><button id="copy" type="button">Copy a link to this result</button><span id="copied" class="sub" style="margin:0"></span></div>
     <div class="grid">
       <div><input id="find" class="find" placeholder="find a dependency" autocomplete="off" spellcheck="false" aria-label="Find a dependency"><div class="stones" id="stones"></div></div>
       <div class="stage"><div id="cy"></div><div class="waves" id="waves"></div><div class="legend">centre: the stone · rings: waves of files that stand on it</div></div>
@@ -85,6 +85,7 @@
 <script src="vendor/cytoscape.min.js"></script>
 <script type="module">
 import { openDb } from "./graphdb.js";
+import { shareCard } from "./share-card.js";
 import { scan, load, falls, summary, agentBrief, shareText, ran, FALLS_DIRECT, FALLS_STEP } from "./scan-core.js";
 
 const $ = (id) => document.getElementById(id);
@@ -115,6 +116,7 @@ $("f").onsubmit = (e) => { e.preventDefault(); run(); };
 $("brief").onclick = () => copy(agentBrief(current, picked.d, picked.fl), "agent brief for " + picked.d.name);
 $("files").onclick = () => copy(picked.fl.map((x) => `wave ${x.wave}\t${x.path}`).join("\n") || "(no file imports it)", picked.fl.length + " files");
 $("card").onclick = () => copy(shareText(current, current.s), "summary");
+$("share").onclick = async () => { $("copied").textContent = "drawing the card…"; $("copied").textContent = await shareCard(current, shareText(current, current.s)).catch((e) => "card failed: " + e.message); };
 $("copy").onclick = () => { const u = `${location.origin}${location.pathname}?repo=${current.owner}/${current.repo}`; copy(u, u); };
 
 async function run() {
