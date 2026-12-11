@@ -4,7 +4,7 @@ import { openDb, exec, loadSnapshot, QUERIES, whatIf } from "./graphdb.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const RED = "#ff4b33", BONE = "#e9e3d3", INK = "#12161b", DIM = "#8b8f92";
+const RED = "#FF5A36", BONE = "#E6E1D3", INK = "#14171C", DIM = "#8B8A84"; // same palette as scan.html
 
 const jsErrors = [];
 let cy, db, snap = null, dbStale = true, live = false, timer = null, lastSeq = null, preset = null;
