@@ -12,6 +12,8 @@ shows which files stand on a stone that moved, wave by wave. Example, measured o
 4 stones moved under 76 of 83 files; werkzeug 3.1.0, the oldest version it allows, has 8 known vulnerabilities and
 76 files stand on it, in 4 waves.
 
+From any result you can copy an agent brief for one stone (the observed problem, the files that import it wave by wave, what not to touch, what "done" must prove), its files by wave, or a shareable summary whose numbers all come from that scan. Verdicts are tagged *observed* (live registry or OSV answer); waves are tagged *computed* (import graph, not observed failures).
+
 A range like `>=3.1.0` is checked at its lower bound, the oldest version the repo says it accepts, and the page says so.
 A dependency with no version is "unpinned", never "broken". `node web/scan-check.mjs owner/repo` runs the same code
 outside the browser, after unit checks of the parsers.
