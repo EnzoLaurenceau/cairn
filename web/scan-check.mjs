@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import { openDb } from "./graphdb.js";
-import { scan, load, falls, summary, parseRepo, parseRequirements, parsePackageJson, parsePyproject, importsOf, verdict } from "./scan-core.js";
+import { agentBrief, shareText, scan, load, falls, summary, parseRepo, parseRequirements, parsePackageJson, parsePyproject, importsOf, verdict } from "./scan-core.js";
 
 assert.deepEqual(parseRepo("https://github.com/psf/requests"), { owner: "psf", repo: "requests" });
 assert.deepEqual(parseRepo("psf/requests.git"), { owner: "psf", repo: "requests" });
@@ -16,6 +16,11 @@ assert.equal(verdict({ vulns: ["GHSA-1"], version: "1.0", op: "==" }).status, "b
 assert.equal(verdict({ vulns: [], version: "" }).status, "unpinned");
 assert.equal(verdict({ vulns: [], version: "1.0", latest: "3.2" }).status, "drifted");
 assert.equal(verdict({ vulns: [], version: "3.0", latest: "3.2" }).status, "holds");
+const fl = [{ path: "a.py", wave: 1 }, { path: "b.py", wave: 2 }];
+const br = agentBrief({ owner: "o", repo: "r" }, { name: "werkzeug", version: "3.1.0", file: "pyproject.toml", eco: "PyPI", why: "8 known vulnerabilities" }, fl);
+assert.ok(br.includes("wave 1: a.py") && br.includes("wave 2: b.py") && br.includes("do not touch"));
+const sh = shareText({ owner: "o", repo: "r", branch: "main", deps: [1, 2, 3], sourcesRead: 10 }, { stones: [{ id: "P-PyPI:x", status: "broken", files: 4 }], filesStanding: 4 });
+assert.ok(sh.includes("Moved: 1 (1 broken, 0 drifted)") && sh.includes("4 of 10") && sh.includes("x under 4 files"));
 console.log("unit checks: ok");
 
 const db = await openDb(fs.readFileSync(new URL("./vendor/relate_bg.wasm", import.meta.url)));

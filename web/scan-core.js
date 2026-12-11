@@ -241,3 +241,25 @@ export function summary(db) {
   const stones = moved.map(({ id, status }) => { const fl = falls(db, id); fl.forEach((x) => fallen.add(x.path)); return { id, status, files: fl.length }; });
   return { stones, filesStanding: fallen.size };
 }
+
+// What an operator pastes to an agent: only the files that stand on this stone, and what must be proven before "done".
+export function agentBrief(r, d, fl) {
+  const byWave = fl.reduce((m, x) => ((m[x.wave] ||= []).push(x.path), m), {});
+  return [`Fix: ${d.name} ${d.version || "(no version stated)"} in ${r.owner}/${r.repo} (${d.file})`,
+    `Observed (live, ${d.eco} registry / OSV): ${d.why}`,
+    `Files that import it, computed by Cairn from the import graph (not observed failures):`,
+    ...Object.entries(byWave).map(([w, ps]) => `  wave ${w}: ${ps.join(", ")}`),
+    `Constraints: change only ${d.file} and the files listed above; do not touch anything else.`,
+    `Done means: the repo's own tests pass, and a rescan shows ${d.name} as "holds".`].join("\n");
+}
+
+// The shareable card: every number comes from this scan.
+export function shareText(r, s) {
+  const broken = s.stones.filter((x) => x.status === "broken").length;
+  const top = [...s.stones].sort((a, b) => b.files - a.files)[0];
+  return [`CAIRN / REPOSITORY INSPECTION`, `Repository: ${r.owner}/${r.repo} (${r.branch})`,
+    `Dependencies re-checked live: ${r.deps.length}`, `Moved: ${s.stones.length} (${broken} broken, ${s.stones.length - broken} drifted)`,
+    `Files standing on a moved stone: ${s.filesStanding} of ${r.sourcesRead}`,
+    top ? `Biggest: ${top.id.replace(/^P-\w+:/, "")} under ${top.files} files` : `Every stone still holds. Today.`,
+    `Scan yours: https://enzolaurenceau.github.io/cairn/scan.html?repo=${r.owner}/${r.repo}`].join("\n");
+}

@@ -74,7 +74,7 @@
       <div class="stage"><div id="cy"></div><div class="waves" id="waves"></div><div class="legend">centre: the stone · rings: waves of files that stand on it</div></div>
     </div>
     <details><summary>The Cypher Relate just ran in your tab</summary><pre id="cypher"></pre></details>
-    <div class="share"><button id="copy" type="button">Copy a link to this result</button><span id="copied" class="sub" style="margin:0"></span></div>
+    <div class="share"><button id="brief" type="button">Copy agent brief for this stone</button><button id="files" type="button">Copy its files, by wave</button><button id="card" type="button">Copy shareable summary</button><button id="copy" type="button">Copy a link to this result</button><span id="copied" class="sub" style="margin:0"></span></div>
   </section>
 
   <footer>Cairn keeps what AI agents build on as a graph: facts, the decisions that rest on them, the files they touched. This page applies it to a repo's dependencies. <a href="./">The full graph of how Cairn was built</a> · <a href="https://github.com/EnzoLaurenceau/cairn">source</a></footer>
@@ -82,16 +82,20 @@
 <script src="vendor/cytoscape.min.js"></script>
 <script type="module">
 import { openDb } from "./graphdb.js";
-import { scan, load, falls, summary, FALLS_DIRECT, FALLS_CHAIN } from "./scan-core.js";
+import { scan, load, falls, summary, agentBrief, shareText, FALLS_DIRECT, FALLS_CHAIN } from "./scan-core.js";
 
 const $ = (id) => document.getElementById(id);
 const dbP = openDb();
-let current = null, cy = null;
+let current = null, cy = null, picked = null;
+const copy = async (text, what) => { await navigator.clipboard.writeText(text); $("copied").textContent = "copied: " + what; };
 
 $("cypher").textContent = FALLS_DIRECT + "\n\n" + FALLS_CHAIN.replace(" RETURN", "\nRETURN");
 
 document.querySelectorAll(".examples a").forEach((a) => a.onclick = () => { $("repo").value = a.dataset.r; run(); });
 $("f").onsubmit = (e) => { e.preventDefault(); run(); };
+$("brief").onclick = () => copy(agentBrief(current, picked.d, picked.fl), "agent brief for " + picked.d.name);
+$("files").onclick = () => copy(picked.fl.map((x) => `wave ${x.wave}\t${x.path}`).join("\n") || "(no file imports it)", picked.fl.length + " files");
+$("card").onclick = () => copy(shareText(current, current.s), "summary");
 $("copy").onclick = async () => {
   const u = `${location.origin}${location.pathname}?repo=${current.owner}/${current.repo}`;
   await navigator.clipboard.writeText(u); $("copied").textContent = "copied: " + u;
@@ -147,6 +151,7 @@ function pick(id, el) {
   document.querySelectorAll(".stone.on").forEach((x) => x.classList.remove("on"));
   el.classList.add("on");
   const fl = falls(current.db, id);
+  picked = { d: current.deps.find((x) => `P-${x.eco}:${x.name}` === id), fl };
   const maxW = Math.max(0, ...fl.map((x) => x.wave));
   const byWave = Map.groupBy(fl, (x) => x.wave);
   $("waves").innerHTML = fl.length
