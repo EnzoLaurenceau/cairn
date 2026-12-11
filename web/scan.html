@@ -97,7 +97,8 @@ const copy = async (text, what) => {
   const box = Object.assign(document.createElement("textarea"), { id: "copybox", value: text, readOnly: true, rows: Math.min(12, text.split("\n").length + 1) });
   box.style.cssText = "display:block;width:100%;margin-top:8px;font:inherit;background:transparent;color:inherit";
   $("copied").after(box); box.focus(); box.select();
-  $("copied").textContent = document.execCommand("copy") ? "copied: " + what : "this browser blocks copying: the text below is selected, press Ctrl+C";
+  if (document.execCommand("copy")) { box.remove(); $("copied").textContent = "copied: " + what; return; }
+  $("copied").textContent = "this browser blocks copying: the text below is selected, press Ctrl+C";
 };
 
 $("cypher").textContent = FALLS_DIRECT + "\n\n" + FALLS_CHAIN.replace(" RETURN", "\nRETURN");
