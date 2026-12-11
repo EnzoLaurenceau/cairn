@@ -34,6 +34,9 @@
   @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
   .stones { display: flex; flex-direction: column; gap: 8px; max-height: 620px; overflow: auto; padding-right: 4px; }
   .stone { flex: 0 0 auto; text-align: left; background: var(--slate2); color: var(--bone); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: 15px/1.4 Overpass, sans-serif; min-height: 0; cursor: pointer; }
+  .find { width: 100%; flex: none; font-size: 15px; padding: 10px 12px; margin-bottom: 8px; }
+  button:focus-visible, .stone:focus-visible, input:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
+  .tag { font: 600 11px "Overpass Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; margin-right: 6px; }
   .stone .n { font: 600 15px "Overpass Mono", monospace; }
   .stone .w { color: #B9B4A6; font-size: 14px; margin-top: 3px; }
   .stone .f { font: 13px "Overpass Mono", monospace; color: var(--dim); margin-top: 6px; }
@@ -70,7 +73,7 @@
     <div class="verdict" id="verdict"></div>
     <div class="sub" id="sub"></div>
     <div class="grid">
-      <div class="stones" id="stones"></div>
+      <div><input id="find" class="find" placeholder="find a dependency" autocomplete="off" spellcheck="false" aria-label="Find a dependency"><div class="stones" id="stones"></div></div>
       <div class="stage"><div id="cy"></div><div class="waves" id="waves"></div><div class="legend">centre: the stone · rings: waves of files that stand on it</div></div>
     </div>
     <details><summary>The Cypher Relate just ran in your tab</summary><pre id="cypher"></pre></details>
@@ -91,6 +94,7 @@ const copy = async (text, what) => { await navigator.clipboard.writeText(text); 
 
 $("cypher").textContent = FALLS_DIRECT + "\n\n" + FALLS_CHAIN.replace(" RETURN", "\nRETURN");
 
+$("find").oninput = (e) => { const q = e.target.value.trim().toLowerCase(); document.querySelectorAll(".stone").forEach((el) => (el.hidden = !!q && !el.dataset.name.includes(q))); };
 document.querySelectorAll(".examples a").forEach((a) => a.onclick = () => { $("repo").value = a.dataset.r; run(); });
 $("f").onsubmit = (e) => { e.preventDefault(); run(); };
 $("brief").onclick = () => copy(agentBrief(current, picked.d, picked.fl), "agent brief for " + picked.d.name);
@@ -137,7 +141,9 @@ function render() {
     el.className = `stone ${d.status}`;
     el.innerHTML = `<div class="n"></div><div class="w"></div><div class="f"></div>`;
     el.querySelector(".n").textContent = `${d.name} ${d.version || ""}`;
-    el.querySelector(".w").textContent = d.why;
+    el.querySelector(".w").innerHTML = `<span class="tag">observed</span>`;
+    el.querySelector(".w").append(d.why);
+    el.dataset.name = d.name.toLowerCase();
     el.querySelector(".f").textContent = `${d.eco} · ${d.file}` + (n !== undefined ? ` · ${n} file${n === 1 ? "" : "s"} stand on it` : "");
     el.onclick = () => pick(id, el);
     $("stones").append(el);
@@ -157,6 +163,7 @@ function pick(id, el) {
   $("waves").innerHTML = fl.length
     ? [...byWave].map(([w, xs]) => `wave ${w}: <b>${xs.length}</b> file${xs.length > 1 ? "s" : ""}`).join("<br>")
     : "no file imports it directly";
+  $("waves").insertAdjacentHTML("afterbegin", '<span class="tag">computed from imports</span><br>');
   const name = id.replace(/^P-\w+:/, "");
   const els = [{ data: { id, label: name, wave: 0 } }];
   for (const x of fl) els.push({ data: { id: x.path, label: x.path.split("/").pop(), wave: x.wave } });
