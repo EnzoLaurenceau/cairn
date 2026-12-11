@@ -18,6 +18,15 @@ A range like `>=3.1.0` is checked at its lower bound, the oldest version the rep
 A dependency with no version is "unpinned", never "broken". `node web/scan-check.mjs owner/repo` runs the same code
 outside the browser, after unit checks of the parsers.
 
+## Use case
+
+Coding agents build on facts nobody re-checks: "werkzeug 3.1.0 is fine to depend on", "the store accepts one writer",
+"task T-4 is done". When one of those facts moves (a new advisory, a yanked release, a superseded decision), the code
+standing on it does not say so. Cairn keeps the facts and what stands on them as a graph, re-checks the facts against
+the real sources, and answers the question an engineer asks before letting agents continue: what falls if this moves?
+The relationships that matter are the ones a change travels along: a file imports a file, a file stands on a
+dependency, a task depends on a task, a decision supports, contradicts or supersedes another.
+
 The graph of how Cairn itself was built is at [enzolaurenceau.github.io/cairn](https://enzolaurenceau.github.io/cairn/).
 
 ## Run it
@@ -48,12 +57,13 @@ a snapshot into Relate WASM and runs the ready-made questions and free Cypher in
 - **Single file** for handing the graph over: `relate clone` turns the directory into one `cairn.rl` that answers the
   same counts.
 - **In memory, in the browser** (Relate WASM 1.6.0): the scanner builds a fresh graph per scan in the tab, and the viewer
-  loads a snapshot. Nothing to install, nothing leaves the tab except the registry and OSV lookups.
+  loads a snapshot. Nothing to install. The tab talks only to GitHub (to read the repo's files), OSV, PyPI and npm.
 - **What the graph models.** Agent teams: `Agent`, `Task`, `Decision`, `Evidence`, `Artifact`, `Run`, linked by
   `CLAIMED`, `DEPENDS_ON`, `MADE`, `ABOUT`, `SUPPORTS`, `CONTRADICTS`, `SUPERSEDES`, `REFUTES`, `EDITED`, `TOUCHES`,
   `PART_OF`. Decisions and evidence carry 64-dimension vectors (cosine HNSW index) so `get_context` mixes vector search
-  with traversal. Scanner: dependencies (stones), the files that import them, and the imports between files, so a
-  Cypher pass can walk from a moved stone to every file standing on it, wave by wave.
+  with traversal. Scanner: `(:Premise)-[:JUSTIFIES]->(:Artifact)` for a dependency and the files that import it, and
+  `(:Artifact)-[:IMPORTS]->(:Artifact)` between files, so one Cypher pass (`IMPORTS*1..5`) walks from a moved stone to
+  every file standing on it, wave by wave.
 
 ## Where the data lives
 

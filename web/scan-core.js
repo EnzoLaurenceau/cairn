@@ -26,6 +26,7 @@ const norm = (n) => n.toLowerCase().replace(/[-_.]+/g, "-");
 async function getJson(f, url, opts) {
   const r = await f(url, opts);
   if (r.status === 403 || r.status === 429) throw new Error("GitHub rate limit reached for this network (60 calls an hour without sign-in). Try again later.");
+  if (r.status === 404 && url.startsWith(GH)) throw new Error("No public repo at that address: check the owner/name spelling. Private repos cannot be scanned.");
   if (!r.ok) throw new Error(`${url.split("?")[0]} answered ${r.status}`);
   return r.json();
 }
