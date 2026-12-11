@@ -12,7 +12,7 @@ shows which files stand on a stone that moved, wave by wave. Example, measured o
 4 stones moved under 76 of 83 files; werkzeug 3.1.0, the oldest version it allows, has 8 known vulnerabilities and
 76 files stand on it, in 4 waves.
 
-From any result you can copy an agent brief for one stone (the observed problem, the files that import it wave by wave, what not to touch, what "done" must prove), its files by wave, or a shareable summary whose numbers all come from that scan. Verdicts are tagged *observed* (live registry or OSV answer); waves are tagged *computed* (import graph, not observed failures).
+From any result you can copy an agent brief for one stone (the observed problem, the files that import it wave by wave, what not to touch, what "done" must prove), its files by wave, a shareable summary whose numbers all come from that scan, or the same result as an image card (shared natively on a phone, downloaded as a PNG elsewhere). Verdicts are tagged *observed* (live registry or OSV answer); waves are tagged *computed* (import graph, not observed failures).
 
 A range like `>=3.1.0` is checked at its lower bound, the oldest version the repo says it accepts, and the page says so.
 A dependency with no version is "unpinned", never "broken". `node web/scan-check.mjs owner/repo` runs the same code
@@ -65,7 +65,9 @@ a snapshot into Relate WASM and runs the ready-made questions and free Cypher in
   `(:Artifact)-[:IMPORTS]->(:Artifact)` between files. Cairn walks from a moved stone to every file standing on it, one
   `IMPORTS` hop per wave; `scan-check` proves the waves equal those of the single `IMPORTS*1..5` query it replaced,
   which took 1.5 to 4 s per stone in the tab on flask against a few ms now. The page's Cypher panel prints each query
-  Relate ran, with its rows and Relate's own timing.
+  Relate ran, with its rows and Relate's own timing. One aggregation (`WITH f, collect(p.id) AS stones WHERE
+  size(stones) > 1`) names the files that import two or more moved stones directly, where one fix clears several; on
+  flask, 4 files, among them `src/flask/debughelpers.py` on jinja2 and werkzeug. `scan-check` compares it with the waves.
 
 ## Where the data lives
 
