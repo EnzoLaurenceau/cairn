@@ -18,3 +18,7 @@ jobs:
         run: curl -sSfL https://relatedb.ai/install.sh | bash && echo "$HOME/.relate/bin" >> $GITHUB_PATH
       - run: python -m pytest tests/ -q
       - run: python scripts/proof.py
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: scanner (parsers + one live scan)
+        run: node web/scan-check.mjs pallets/flask

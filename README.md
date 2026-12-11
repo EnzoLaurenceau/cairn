@@ -3,6 +3,21 @@
 A shared, transactional context graph for AI agent teams, built on Relate.
 Work in progress for the Relate by Neo4j hackathon. This page only states what the repo runs today.
 
+## Try it in 30 seconds, nothing to install
+
+**[enzolaurenceau.github.io/cairn/scan.html](https://enzolaurenceau.github.io/cairn/scan.html)**: paste any public GitHub repo.
+Cairn re-checks, live, every dependency the repo states (OSV.dev for known vulnerabilities, PyPI and npm for yanked,
+deprecated or 2+ majors behind). Relate, running in the tab as WebAssembly, then follows the imports with Cypher and
+shows which files stand on a stone that moved, wave by wave. Example, measured on 11/12/2026: `pallets/flask`,
+4 stones moved under 76 of 83 files; werkzeug 3.1.0, the oldest version it allows, has 8 known vulnerabilities and
+76 files stand on it, in 4 waves.
+
+A range like `>=3.1.0` is checked at its lower bound, the oldest version the repo says it accepts, and the page says so.
+A dependency with no version is "unpinned", never "broken". `node web/scan-check.mjs owner/repo` runs the same code
+outside the browser, after unit checks of the parsers.
+
+The graph of how Cairn itself was built is at [enzolaurenceau.github.io/cairn](https://enzolaurenceau.github.io/cairn/).
+
 ## Run it
 
     pip install -e .[dev]

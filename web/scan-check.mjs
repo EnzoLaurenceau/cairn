@@ -1,0 +1,39 @@
+// `node web/scan-check.mjs [owner/repo ...]` — runs the same scan as web/scan.html, live, then the same Cypher in Relate WASM.
+// Unit checks first (parsers, verdicts, imports), so a broken parser fails even when the network is down. Exit 1 on any failure.
+import fs from "node:fs";
+import assert from "node:assert/strict";
+import { openDb } from "./graphdb.js";
+import { scan, load, falls, summary, parseRepo, parseRequirements, parsePackageJson, parsePyproject, importsOf, verdict } from "./scan-core.js";
+
+assert.deepEqual(parseRepo("https://github.com/psf/requests"), { owner: "psf", repo: "requests" });
+assert.deepEqual(parseRepo("psf/requests.git"), { owner: "psf", repo: "requests" });
+assert.equal(parseRequirements("Flask==2.0.1  # web\n-r other.txt\nrequests>=2.0\n", "r.txt").map((d) => `${d.name}${d.op}${d.version}`).join(" "), "flask==2.0.1 requests>=2.0");
+assert.equal(parsePackageJson('{"dependencies":{"lodash":"^4.17.4","x":"file:../x"}}', "p.json").map((d) => d.name + "@" + d.version).join(), "lodash@4.17.4");
+assert.equal(parsePyproject('dependencies = ["fastapi==0.1", "mcp"]\n', "pyproject.toml").length, 2);
+assert.deepEqual(importsOf("a/b.py", "import os, yaml as y\nfrom .c import d\nfrom pkg.mod import x\n"), ["os", "yaml", ".c", "pkg.mod"]);
+assert.deepEqual(importsOf("a.ts", 'import x from "lodash";\nconst y = require("./y");\nimport "./side";'), ["lodash", "./y", "./side"]);
+assert.equal(verdict({ vulns: ["GHSA-1"], version: "1.0", op: "==" }).status, "broken");
+assert.equal(verdict({ vulns: [], version: "" }).status, "unpinned");
+assert.equal(verdict({ vulns: [], version: "1.0", latest: "3.2" }).status, "drifted");
+assert.equal(verdict({ vulns: [], version: "3.0", latest: "3.2" }).status, "holds");
+console.log("unit checks: ok");
+
+const db = await openDb(fs.readFileSync(new URL("./vendor/relate_bg.wasm", import.meta.url)));
+let failed = 0;
+for (const target of process.argv.slice(2)) {
+  try {
+    const r = await scan(target, { onStep: (s) => console.log("  ·", s) });
+    load(db, r);
+    const s = summary(db);
+    console.log(`${target}: ${r.deps.length} stones, ${s.stones.length} moved, ${s.filesStanding} of ${r.sourcesRead} files stand on them (${r.seconds.toFixed(1)} s)`);
+    for (const st of s.stones.slice(0, 5)) {
+      const d = r.deps.find((x) => `P-${x.eco}:${x.name}` === st.id);
+      const fl = falls(db, st.id);
+      console.log(`  ${st.status.padEnd(7)} ${st.id}  ${d.why}  -> ${st.files} files, deepest wave ${Math.max(0, ...fl.map((x) => x.wave))}`);
+    }
+  } catch (e) {
+    failed++;
+    console.log(`${target}: FAIL ${e.message}`);
+  }
+}
+process.exit(failed ? 1 : 0);

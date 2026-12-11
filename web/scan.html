@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cairn scan · find the stone that moved under your repo</title>
+<meta name="description" content="Paste a public GitHub repo. Cairn re-checks every dependency it states against OSV, PyPI and npm, and Relate shows which files stand on a stone that moved. Nothing to install.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --slate: #14171C; --slate2: #1C2027; --line: #2A2F38; --bone: #E6E1D3; --dim: #8B8A84; --ember: #FF5A36; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--slate); color: var(--bone); font: 17px/1.45 Overpass, system-ui, sans-serif; }
+  a { color: var(--bone); }
+  main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 80px; }
+  .kicker { font: 600 13px/1 "Overpass Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  h1 { font-weight: 900; font-size: clamp(38px, 6vw, 72px); line-height: .98; letter-spacing: -.02em; margin: 14px 0 18px; }
+  h1 em { font-style: normal; color: var(--ember); }
+  .lede { max-width: 720px; color: #C9C4B6; font-size: 19px; margin: 0 0 30px; }
+  form { display: flex; gap: 10px; flex-wrap: wrap; }
+  input { flex: 1 1 420px; background: var(--slate2); border: 1px solid var(--line); color: var(--bone); font: 600 20px "Overpass Mono", monospace; padding: 16px 18px; border-radius: 10px; outline: none; }
+  input:focus { border-color: var(--bone); }
+  button { background: var(--bone); color: var(--slate); border: 0; border-radius: 10px; padding: 0 26px; font: 800 18px Overpass, sans-serif; cursor: pointer; min-height: 58px; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .examples { margin-top: 12px; color: var(--dim); font-size: 15px; }
+  .examples a { font-family: "Overpass Mono", monospace; margin-right: 14px; cursor: pointer; text-decoration: underline dotted; }
+  #steps { font: 14px/1.7 "Overpass Mono", monospace; color: var(--dim); margin: 22px 0 0; min-height: 24px; white-space: pre-line; }
+  #err { color: var(--ember); margin-top: 16px; font-weight: 600; }
+  #result { display: none; margin-top: 34px; }
+  .verdict { font-weight: 900; font-size: clamp(30px, 4.4vw, 52px); line-height: 1.02; letter-spacing: -.015em; }
+  .verdict b { color: var(--ember); }
+  .sub { color: var(--dim); font: 14px "Overpass Mono", monospace; margin: 10px 0 26px; }
+  .grid { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 22px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .stones { display: flex; flex-direction: column; gap: 8px; max-height: 620px; overflow: auto; padding-right: 4px; }
+  .stone { flex: 0 0 auto; text-align: left; background: var(--slate2); color: var(--bone); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: 15px/1.4 Overpass, sans-serif; min-height: 0; cursor: pointer; }
+  .stone .n { font: 600 15px "Overpass Mono", monospace; }
+  .stone .w { color: #B9B4A6; font-size: 14px; margin-top: 3px; }
+  .stone .f { font: 13px "Overpass Mono", monospace; color: var(--dim); margin-top: 6px; }
+  .stone.broken { border-color: rgba(255, 90, 54, .55); }
+  .stone.broken .n::before { content: "✕ "; color: var(--ember); }
+  .stone.drifted .n::before { content: "↘ "; color: #D8A24A; }
+  .stone.on { background: #26201E; border-color: var(--ember); }
+  .stage { background: var(--slate2); border: 1px solid var(--line); border-radius: 14px; position: relative; min-height: 520px; overflow: hidden; }
+  #cy { position: absolute; inset: 0; }
+  .legend { position: absolute; left: 16px; bottom: 12px; font: 12px "Overpass Mono", monospace; color: var(--dim); }
+  .waves { position: absolute; right: 16px; top: 14px; font: 13px/1.6 "Overpass Mono", monospace; color: var(--dim); text-align: right; max-width: 46%; }
+  .waves b { color: var(--bone); }
+  details { margin-top: 16px; color: var(--dim); }
+  details pre { white-space: pre-wrap; font: 13px/1.5 "Overpass Mono", monospace; color: var(--bone); background: var(--slate2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .share { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .share button { min-height: 44px; font-size: 15px; padding: 0 18px; background: transparent; color: var(--bone); border: 1px solid var(--bone); }
+  footer { margin-top: 60px; color: var(--dim); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Cairn · scan · Relate runs in this tab</div>
+  <h1>Your agents built on it.<br><em>Did it move?</em></h1>
+  <p class="lede">Paste a public GitHub repo. Cairn re-checks every dependency the repo states, live, against OSV, PyPI and npm. Then Relate, running in this tab, follows the imports and shows which files stand on a stone that moved. Nothing to install, no sign-in, nothing leaves your browser except the public lookups.</p>
+  <form id="f">
+    <input id="repo" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false" aria-label="GitHub repository">
+    <button id="go" type="submit">Pull the stones</button>
+  </form>
+  <div class="examples">Try: <a data-r="pallets/flask">pallets/flask</a><a data-r="tiangolo/full-stack-fastapi-template">fastapi template</a><a data-r="EnzoLaurenceau/cairn">this repo</a></div>
+  <div id="steps"></div>
+  <div id="err"></div>
+
+  <section id="result">
+    <div class="verdict" id="verdict"></div>
+    <div class="sub" id="sub"></div>
+    <div class="grid">
+      <div class="stones" id="stones"></div>
+      <div class="stage"><div id="cy"></div><div class="waves" id="waves"></div><div class="legend">centre: the stone · rings: waves of files that stand on it</div></div>
+    </div>
+    <details><summary>The Cypher Relate just ran in your tab</summary><pre id="cypher"></pre></details>
+    <div class="share"><button id="copy" type="button">Copy a link to this result</button><span id="copied" class="sub" style="margin:0"></span></div>
+  </section>
+
+  <footer>Cairn keeps what AI agents build on as a graph: facts, the decisions that rest on them, the files they touched. This page applies it to a repo's dependencies. <a href="./">The full graph of how Cairn was built</a> · <a href="https://github.com/EnzoLaurenceau/cairn">source</a></footer>
+</main>
+<script src="vendor/cytoscape.min.js"></script>
+<script type="module">
+import { openDb } from "./graphdb.js";
+import { scan, load, falls, summary, FALLS_DIRECT, FALLS_CHAIN } from "./scan-core.js";
+
+const $ = (id) => document.getElementById(id);
+const dbP = openDb();
+let current = null, cy = null;
+
+$("cypher").textContent = FALLS_DIRECT + "\n\n" + FALLS_CHAIN.replace(" RETURN", "\nRETURN");
+
+document.querySelectorAll(".examples a").forEach((a) => a.onclick = () => { $("repo").value = a.dataset.r; run(); });
+$("f").onsubmit = (e) => { e.preventDefault(); run(); };
+$("copy").onclick = async () => {
+  const u = `${location.origin}${location.pathname}?repo=${current.owner}/${current.repo}`;
+  await navigator.clipboard.writeText(u); $("copied").textContent = "copied: " + u;
+};
+
+async function run() {
+  const input = $("repo").value.trim();
+  if (!input) return;
+  $("go").disabled = true; $("err").textContent = ""; $("steps").textContent = ""; $("result").style.display = "none";
+  try {
+    const [db, r] = await Promise.all([dbP, scan(input, { onStep: (s) => ($("steps").textContent += "· " + s + "\n") })]);
+    load(db, r);
+    const s = summary(db);
+    current = { ...r, db, s };
+    history.replaceState(null, "", `?repo=${r.owner}/${r.repo}`);
+    render();
+  } catch (e) {
+    $("err").textContent = e.message;
+  } finally {
+    $("go").disabled = false;
+  }
+}
+
+function render() {
+  const { deps, s, owner, repo, sourcesRead, sourcesTotal, seconds } = current;
+  const broken = s.stones.filter((x) => x.status === "broken").length;
+  $("verdict").innerHTML = s.stones.length
+    ? `<b>${s.stones.length} stone${s.stones.length > 1 ? "s" : ""} moved</b> under ${s.filesStanding} of ${sourcesRead} files of ${owner}/${repo}.`
+    : `Every stone under ${owner}/${repo} still holds. Today.`;
+  $("sub").textContent = `${deps.length} dependencies re-checked live · ${broken} broken (vulnerable, yanked or deprecated) · ${s.stones.length - broken} drifted 2+ major versions · ${seconds.toFixed(1)} s` +
+    (sourcesTotal > sourcesRead ? ` · imports read in the first ${sourcesRead} of ${sourcesTotal} source files` : "");
+  const rank = { broken: 0, drifted: 1, unpinned: 2, unknown: 3, holds: 4 };
+  const files = new Map(s.stones.map((x) => [x.id, x.files]));
+  const list = [...deps].sort((a, b) => rank[a.status] - rank[b.status] || (files.get(`P-${b.eco}:${b.name}`) || 0) - (files.get(`P-${a.eco}:${a.name}`) || 0));
+  $("stones").innerHTML = "";
+  for (const d of list) {
+    const id = `P-${d.eco}:${d.name}`, n = files.get(id);
+    const el = document.createElement("button");
+    el.className = `stone ${d.status}`;
+    el.innerHTML = `<div class="n"></div><div class="w"></div><div class="f"></div>`;
+    el.querySelector(".n").textContent = `${d.name} ${d.version || ""}`;
+    el.querySelector(".w").textContent = d.why;
+    el.querySelector(".f").textContent = `${d.eco} · ${d.file}` + (n !== undefined ? ` · ${n} file${n === 1 ? "" : "s"} stand on it` : "");
+    el.onclick = () => pick(id, el);
+    $("stones").append(el);
+  }
+  $("result").style.display = "block";
+  const first = $("stones").querySelector(".stone");
+  if (first) pick(`P-${list[0].eco}:${list[0].name}`, first);
+}
+
+function pick(id, el) {
+  document.querySelectorAll(".stone.on").forEach((x) => x.classList.remove("on"));
+  el.classList.add("on");
+  const fl = falls(current.db, id);
+  const maxW = Math.max(0, ...fl.map((x) => x.wave));
+  const byWave = Map.groupBy(fl, (x) => x.wave);
+  $("waves").innerHTML = fl.length
+    ? [...byWave].map(([w, xs]) => `wave ${w}: <b>${xs.length}</b> file${xs.length > 1 ? "s" : ""}`).join("<br>")
+    : "no file imports it directly";
+  const name = id.replace(/^P-\w+:/, "");
+  const els = [{ data: { id, label: name, wave: 0 } }];
+  for (const x of fl) els.push({ data: { id: x.path, label: x.path.split("/").pop(), wave: x.wave } });
+  const inSet = new Set(fl.map((x) => x.path));
+  for (const e of current.snap.edges)
+    if ((e.type === "JUSTIFIES" && e.source === id && inSet.has(e.target)) || (e.type === "IMPORTS" && inSet.has(e.source) && inSet.has(e.target)))
+      els.push({ data: { id: e.source + ">" + e.target, source: e.type === "IMPORTS" ? e.target : e.source, target: e.type === "IMPORTS" ? e.source : e.target } });
+  const moved = current.deps.find((d) => `P-${d.eco}:${d.name}` === id)?.status;
+  const hot = moved === "broken" || moved === "drifted";
+  cy?.destroy();
+  cy = cytoscape({
+    container: $("cy"), elements: els, wheelSensitivity: 0.2,
+    style: [
+      { selector: "node", style: { "background-color": (n) => (n.data("wave") === 0 ? (hot ? "#FF5A36" : "#E6E1D3") : hot ? `rgba(255,90,54,${Math.max(0.25, 1 - n.data("wave") / (maxW + 1))})` : "#5A5D63"),
+        width: (n) => (n.data("wave") === 0 ? 46 : 14), height: (n) => (n.data("wave") === 0 ? 46 : 14),
+        label: "data(label)", color: "#C9C4B6", "font-family": "Overpass Mono", "font-size": (n) => (n.data("wave") === 0 ? 15 : 9),
+        "text-valign": "bottom", "text-margin-y": 4, "text-opacity": (n) => (n.data("wave") <= 1 || els.length < 60 ? 1 : 0) } },
+      { selector: "edge", style: { width: 1, "line-color": hot ? "rgba(255,90,54,.35)" : "#3A3F48", "curve-style": "straight", "target-arrow-shape": "triangle", "arrow-scale": 0.5, "target-arrow-color": hot ? "rgba(255,90,54,.5)" : "#3A3F48" } },
+    ],
+    layout: { name: "concentric", concentric: (n) => maxW + 1 - n.data("wave"), levelWidth: () => 1, minNodeSpacing: 6, animate: true, animationDuration: 650 },
+  });
+}
+
+const q = new URLSearchParams(location.search).get("repo");
+if (q) { $("repo").value = q; run(); }
+</script>
+</body>
+</html>
