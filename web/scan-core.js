@@ -113,7 +113,7 @@ export function verdict(d) {
   if (d.yanked) return { status: "broken", why: `${d.version} was yanked from PyPI` };
   if (d.deprecated) return { status: "broken", why: `${d.version} is deprecated: ${String(d.deprecated).slice(0, 120)}` };
   if (d.latest && d.version && major(d.latest) - major(d.version) >= 2) return { status: "drifted", why: `${d.version} → ${d.latest} today, ${major(d.latest) - major(d.version)} major versions later` };
-  if (d.unknown) return { status: "unknown", why: "not found on the registry" };
+  if (d.unknown) return { status: "unknown", why: "the registry gave no answer (package not found, or unreachable from here)" };
   if (!d.version) return { status: "unpinned", why: "no version stated: whatever gets installed today is what runs" };
   return { status: "holds", why: d.latest ? `still fine, latest is ${d.latest}` : "still fine" };
 }

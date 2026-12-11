@@ -16,6 +16,7 @@ assert.equal(verdict({ vulns: ["GHSA-1"], version: "1.0", op: "==" }).status, "b
 assert.equal(verdict({ vulns: [], version: "" }).status, "unpinned");
 assert.equal(verdict({ vulns: [], version: "1.0", latest: "3.2" }).status, "drifted");
 assert.equal(verdict({ vulns: [], version: "3.0", latest: "3.2" }).status, "holds");
+assert.equal(verdict({ vulns: [], version: "1.0", latest: null, unknown: true }).status, "unknown");
 const fl = [{ path: "a.py", wave: 1 }, { path: "b.py", wave: 2 }];
 const br = agentBrief({ owner: "o", repo: "r" }, { name: "werkzeug", version: "3.1.0", file: "pyproject.toml", eco: "PyPI", why: "8 known vulnerabilities" }, fl);
 assert.ok(br.includes("wave 1: a.py") && br.includes("wave 2: b.py") && br.includes("do not touch"));

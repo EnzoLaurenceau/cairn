@@ -162,10 +162,11 @@ function render() {
     el.className = `stone ${d.status}`;
     el.innerHTML = `<div class="n"></div><div class="w"></div><div class="f"></div>`;
     el.querySelector(".n").textContent = `${d.name} ${d.version || ""}`;
-    el.querySelector(".w").innerHTML = `<span class="tag">observed</span>`;
+    // "unknown" when the registry gave no answer: nothing was observed, so the tag must not say observed.
+    el.querySelector(".w").innerHTML = `<span class="tag">${d.status === "unknown" ? "unknown" : "observed"}</span>`;
     el.querySelector(".w").append(d.why);
     el.dataset.name = d.name.toLowerCase();
-    el.setAttribute("aria-label", `${d.name} ${d.version || ""}: ${d.status}, observed. ${d.why}.` + (n !== undefined ? ` ${n} file${n === 1 ? "" : "s"} stand on it.` : ""));
+    el.setAttribute("aria-label", `${d.name} ${d.version || ""}: ${d.status}, ${d.status === "unknown" ? "no answer from the registry" : "observed"}. ${d.why}.` + (n !== undefined ? ` ${n} file${n === 1 ? "" : "s"} stand on it.` : ""));
     el.querySelector(".f").textContent = `${d.eco} · ${d.file}` + (n !== undefined ? ` · ${n} file${n === 1 ? "" : "s"} stand on it` : "");
     el.onclick = () => pick(id, el);
     $("stones").append(el);
