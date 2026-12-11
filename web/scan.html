@@ -72,12 +72,12 @@
   <section id="result">
     <div class="verdict" id="verdict"></div>
     <div class="sub" id="sub"></div>
+    <div class="share" style="margin:0 0 18px"><button id="brief" type="button">Copy agent brief for this stone</button><button id="files" type="button">Copy its files, by wave</button><button id="card" type="button">Copy shareable summary</button><button id="copy" type="button">Copy a link to this result</button><span id="copied" class="sub" style="margin:0"></span></div>
     <div class="grid">
       <div><input id="find" class="find" placeholder="find a dependency" autocomplete="off" spellcheck="false" aria-label="Find a dependency"><div class="stones" id="stones"></div></div>
       <div class="stage"><div id="cy"></div><div class="waves" id="waves"></div><div class="legend">centre: the stone · rings: waves of files that stand on it</div></div>
     </div>
     <details><summary>The Cypher Relate just ran in your tab</summary><pre id="cypher"></pre></details>
-    <div class="share"><button id="brief" type="button">Copy agent brief for this stone</button><button id="files" type="button">Copy its files, by wave</button><button id="card" type="button">Copy shareable summary</button><button id="copy" type="button">Copy a link to this result</button><span id="copied" class="sub" style="margin:0"></span></div>
   </section>
 
   <footer>Cairn keeps what AI agents build on as a graph: facts, the decisions that rest on them, the files they touched. This page applies it to a repo's dependencies. <a href="./">The full graph of how Cairn was built</a> · <a href="https://github.com/EnzoLaurenceau/cairn">source</a></footer>
