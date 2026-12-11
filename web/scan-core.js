@@ -255,8 +255,13 @@ export function summary(db) {
   const moved = q(db, "MATCH (p:Premise) WHERE p.status IN ['broken', 'drifted'] RETURN p.id AS id, p.status AS status ORDER BY status, id").rows;
   const fallen = new Set();
   const stones = moved.map(({ id, status }) => { const fl = falls(db, id); fl.forEach((x) => fallen.add(x.path)); return { id, status, files: fl.length }; });
-  return { stones, filesStanding: fallen.size };
+  return { stones, filesStanding: fallen.size, shared: q(db, SHARED).rows };
 }
+
+// Files that import two or more moved stones directly: one fix there touches several stones, so start there.
+// Direct imports only (wave 1); scan-check compares it with the waves computed one stone at a time.
+export const SHARED = "MATCH (p:Premise)-[:JUSTIFIES]->(f:Artifact) WHERE p.status IN ['broken', 'drifted'] " +
+  "WITH f, collect(p.id) AS stones WHERE size(stones) > 1 RETURN f.path AS path, stones ORDER BY size(stones) DESC, path";
 
 // What an operator pastes to an agent: only the files that stand on this stone, and what must be proven before "done".
 export function agentBrief(r, d, fl) {

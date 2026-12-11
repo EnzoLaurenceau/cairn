@@ -72,6 +72,7 @@
   <section id="result">
     <div class="verdict" id="verdict"></div>
     <div class="sub" id="sub"></div>
+    <div class="sub" id="shared" hidden></div>
     <div class="share" style="margin:0 0 18px"><button id="brief" type="button">Copy agent brief for this stone</button><button id="files" type="button">Copy its files, by wave</button><button id="card" type="button">Copy shareable summary</button><button id="share" type="button">Share your cairn (image)</button><button id="copy" type="button">Copy a link to this result</button><span id="copied" class="sub" style="margin:0"></span></div>
     <div class="grid">
       <div><input id="find" class="find" placeholder="find a dependency" autocomplete="off" spellcheck="false" aria-label="Find a dependency"><div class="stones" id="stones"></div></div>
@@ -146,6 +147,11 @@ function render() {
     : `Every stone under ${owner}/${repo} still holds. Today.`;
   $("sub").textContent = `${deps.length} dependencies re-checked live · ${broken} broken (vulnerable, yanked or deprecated) · ${s.stones.length - broken} drifted 2+ major versions · ${seconds.toFixed(1)} s` +
     (sourcesTotal > sourcesRead ? ` · imports read in the first ${sourcesRead} of ${sourcesTotal} source files` : "");
+  // Files that import several moved stones at once, from one Cypher aggregation (SHARED): fixing them first clears more.
+  $("shared").hidden = !s.shared.length;
+  $("shared").innerHTML = s.shared.length ? '<span class="tag">computed in Relate</span>' : "";
+  if (s.shared.length) $("shared").append(`${s.shared.length} file${s.shared.length > 1 ? "s import" : " imports"} two or more moved stones directly, start there: ` +
+    s.shared.slice(0, 3).map((x) => `${x.path} (${x.stones.map((id) => id.replace(/^P-\w+:/, "")).join(", ")})`).join(" · ") + (s.shared.length > 3 ? ` · +${s.shared.length - 3} more` : ""));
   const rank = { broken: 0, drifted: 1, unpinned: 2, unknown: 3, holds: 4 };
   const files = new Map(s.stones.map((x) => [x.id, x.files]));
   const list = [...deps].sort((a, b) => rank[a.status] - rank[b.status] || (files.get(`P-${b.eco}:${b.name}`) || 0) - (files.get(`P-${a.eco}:${a.name}`) || 0));

@@ -24,6 +24,12 @@ assert.ok(sh.includes("Moved: 1 (1 broken, 0 drifted)") && sh.includes("4 of 10"
 console.log("unit checks: ok");
 
 const db = await openDb(fs.readFileSync(new URL("./vendor/relate_bg.wasm", import.meta.url)));
+// SHARED on a graph with a known answer: x.py imports two moved stones, y.py one moved and one that holds.
+const P = (id, status) => ({ id, label: "Premise", props: { id, status } }), A = (path) => ({ id: path, label: "Artifact", props: { path } });
+load(db, { snap: { nodes: [P("P-PyPI:a", "broken"), P("P-PyPI:b", "drifted"), P("P-PyPI:c", "holds"), A("x.py"), A("y.py")],
+  edges: [["P-PyPI:a", "x.py"], ["P-PyPI:b", "x.py"], ["P-PyPI:a", "y.py"], ["P-PyPI:c", "y.py"]].map(([source, target]) => ({ source, target, type: "JUSTIFIES" })) } });
+assert.deepEqual(summary(db).shared.map((x) => [x.path, [...x.stones].sort()]), [["x.py", ["P-PyPI:a", "P-PyPI:b"]]]);
+console.log("shared-files check: ok");
 let failed = 0;
 // CI runners share IPs, so the 60 unauthenticated GitHub calls an hour run out; CI passes its own token.
 const token = process.env.GITHUB_TOKEN;
@@ -45,6 +51,11 @@ for (const target of process.argv.slice(2)) {
       for (const { path, wave } of exec(db, FALLS_CHAIN, { p: st.id }).rows) if (!ref.has(path) || wave < ref.get(path)) ref.set(path, wave);
       assert.deepEqual(new Map(falls(db, st.id).map((x) => [x.path, x.wave])), ref, `waves of ${st.id} match FALLS_CHAIN`);
     }
+    // The Cypher aggregation must name exactly the files that are wave 1 of two or more moved stones.
+    const direct = new Map();
+    for (const st of s.stones) for (const x of falls(db, st.id)) if (x.wave === 1) direct.set(x.path, (direct.get(x.path) || 0) + 1);
+    assert.deepEqual(new Set(s.shared.map((x) => x.path)), new Set([...direct].filter(([, n]) => n > 1).map(([p]) => p)), "shared files match the waves");
+    console.log(`  ${s.shared.length} files import two or more moved stones directly`);
     console.log(`${target}: ${r.deps.length} stones, ${s.stones.length} moved, ${s.filesStanding} of ${r.sourcesRead} files stand on them (${r.seconds.toFixed(1)} s)`);
     for (const st of s.stones.slice(0, 5)) {
       const d = r.deps.find((x) => `P-${x.eco}:${x.name}` === st.id);
