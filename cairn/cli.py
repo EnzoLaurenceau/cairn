@@ -13,7 +13,7 @@ from typing import Any
 
 from cairn.agents import Stats, run_workers
 from cairn.graph import DEFAULT_STORE, Graph
-from cairn.scenario import GOAL, RUN_ID, seed
+from cairn.scenario import seed
 from cairn.snapshot import export_snapshot
 
 DEFAULT_SNAPSHOT = Path(__file__).resolve().parent.parent / "web" / "snapshot.json"
@@ -25,7 +25,8 @@ def _report(g: Graph, s: Stats) -> str:
     done = g.run("MATCH (t:Task) WHERE t.status = 'done' RETURN count(t) AS n")[0]["n"]
     total = g.run("MATCH (t:Task) RETURN count(t) AS n")[0]["n"]
     dups = g.run("MATCH (t:Task)<-[c:CLAIMED]-() WITH t, count(c) AS n WHERE n > 1 RETURN count(t) AS n")[0]["n"]
-    lines = [f'Cairn demo: run {RUN_ID} "{GOAL}"',
+    run = g.run("MATCH (r:Run) RETURN r.id AS id, r.goal AS goal LIMIT 1")[0]
+    lines = [f'Cairn demo: run {run["id"]} "{run["goal"]}"',
              f"tasks done: {done}/{total}, double claims: {dups}",
              f"winners: {sum(s.won.values())} claims = " + ", ".join(
                  f"{names[a]} {n}" for a, n in sorted(s.won.items())),
@@ -49,14 +50,24 @@ def _fresh_store(args: argparse.Namespace) -> bool:
     return True
 
 
+def _scenario(name: str) -> tuple[Any, dict[str, Any]]:
+    """The seed function and the run_workers options of a demo scenario."""
+    if name == "quotes":
+        from cairn import scenario_quotes as q
+
+        return q.seed, {"work": q.WORK, "extra": [(a, n) for a, n, _ in q.EXTRA_WORKERS]}
+    return seed, {}
+
+
 def cmd_demo(args: argparse.Namespace) -> int:
     if not _fresh_store(args):
         return 2
     if args.serve:
         return _demo_serve(args)
+    seed_fn, opts = _scenario(args.scenario)
     with Graph(args.store) as g:
-        seed(g)
-        stats = run_workers(g, work_s=(args.work_ms if args.work_ms is not None else 5.0) / 1000)
+        seed_fn(g)
+        stats = run_workers(g, work_s=(args.work_ms if args.work_ms is not None else 5.0) / 1000, **opts)
         print(_report(g, stats))
     return 0
 
@@ -70,11 +81,12 @@ def _demo_serve(args: argparse.Namespace) -> int:
     def start_workers(tools, _events):  # type: ignore[no-untyped-def]
         time.sleep(args.delay)
         print("workers start", flush=True)
-        stats = run_workers(g, work_s=work_s, claim=tools["claim_task"])
+        stats = run_workers(g, work_s=work_s, claim=tools["claim_task"], **opts)
         print(_report(g, stats), flush=True)
 
+    seed_fn, opts = _scenario(args.scenario)
     with Graph(args.store) as g:
-        seed(g)
+        seed_fn(g)
         print(f"Cairn on http://localhost:{port()}/ (viewer), /mcp (agents). Workers start in {args.delay:g}s. Ctrl+C to stop.",
               flush=True)
         serve(g, os.environ.get("CAIRN_HOST", "127.0.0.1"), on_start=start_workers)
@@ -190,6 +202,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="simulated work time per task (default 5, or 1500 with --serve so the race is watchable)")
     d.add_argument("--serve", action="store_true", help="also run the daemon (viewer + MCP) while the workers race")
     d.add_argument("--delay", type=float, default=3.0, help="with --serve: seconds before the workers start")
+    d.add_argument("--scenario", choices=["ratelimit", "quotes"], default="ratelimit",
+                   help="ratelimit: agents build an API rate limiter; quotes: assistants answer an installer's quote requests")
     d.set_defaults(fn=cmd_demo)
     sv = sub.add_parser("serve", help="run the daemon that owns the store: HTTP, MCP at /mcp, viewer at /")
     sv.add_argument("--store", default=str(DEFAULT_STORE))

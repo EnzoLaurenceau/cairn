@@ -34,7 +34,11 @@ def _what_if(run: Run, pid: str) -> dict[str, Any]:
                "RETURN s.name AS session, hit AS files_hit, written AS files_written, "
                "s.api_eur * hit / written AS eur_at_risk, s.wall_s * hit / written AS seconds_at_risk "
                "ORDER BY eur_at_risk DESC", {"files": files})
+    # files that carry an amount (the quotes scenario): what a customer was promised on this fact
+    quotes = run(_FALLS + "MATCH (d)-[:ABOUT]->(f:Artifact) WHERE f.amount_eur IS NOT NULL "
+                 "RETURN DISTINCT f.path AS path, f.amount_eur AS eur ORDER BY path", {"p": pid})
     return {"premise": pid, **p[0], "decisions": decisions, "files": files, "tests_to_rerun": tests,
+            "quotes": quotes, "quotes_eur": sum(q["eur"] for q in quotes),
             "work_at_risk": work, "eur_at_risk": round(sum(w["eur_at_risk"] for w in work), 2),
             "minutes_at_risk": round(sum(w["seconds_at_risk"] for w in work) / 60, 1)}
 

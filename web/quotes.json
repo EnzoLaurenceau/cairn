@@ -1,0 +1,968 @@
+{
+ "nodes": [
+  {
+   "id": "A-1",
+   "label": "Agent",
+   "props": {
+    "id": "A-1",
+    "kind": "human",
+    "name": "Marc (owner)"
+   }
+  },
+  {
+   "id": "A-2",
+   "label": "Agent",
+   "props": {
+    "id": "A-2",
+    "kind": "worker",
+    "name": "assistant-email"
+   }
+  },
+  {
+   "id": "A-3",
+   "label": "Agent",
+   "props": {
+    "id": "A-3",
+    "kind": "worker",
+    "name": "assistant-webform"
+   }
+  },
+  {
+   "id": "A-4",
+   "label": "Agent",
+   "props": {
+    "id": "A-4",
+    "kind": "worker",
+    "name": "assistant-phone"
+   }
+  },
+  {
+   "id": "A-5",
+   "label": "Agent",
+   "props": {
+    "id": "A-5",
+    "kind": "worker",
+    "name": "assistant-whatsapp"
+   }
+  },
+  {
+   "id": "followups/week-50.md",
+   "label": "Artifact",
+   "props": {
+    "path": "followups/week-50.md"
+   }
+  },
+  {
+   "id": "quotes/Q-1-namur.pdf",
+   "label": "Artifact",
+   "props": {
+    "amount_eur": 14200,
+    "path": "quotes/Q-1-namur.pdf"
+   }
+  },
+  {
+   "id": "quotes/Q-2-gembloux.pdf",
+   "label": "Artifact",
+   "props": {
+    "amount_eur": 9800,
+    "path": "quotes/Q-2-gembloux.pdf"
+   }
+  },
+  {
+   "id": "quotes/Q-3-wavre.pdf",
+   "label": "Artifact",
+   "props": {
+    "amount_eur": 16900,
+    "path": "quotes/Q-3-wavre.pdf"
+   }
+  },
+  {
+   "id": "quotes/Q-4-andenne.pdf",
+   "label": "Artifact",
+   "props": {
+    "amount_eur": 11400,
+    "path": "quotes/Q-4-andenne.pdf"
+   }
+  },
+  {
+   "id": "quotes/Q-5-jambes.pdf",
+   "label": "Artifact",
+   "props": {
+    "amount_eur": 15300,
+    "path": "quotes/Q-5-jambes.pdf"
+   }
+  },
+  {
+   "id": "quotes/Q-6-ciney.pdf",
+   "label": "Artifact",
+   "props": {
+    "amount_eur": 13100,
+    "path": "quotes/Q-6-ciney.pdf"
+   }
+  },
+  {
+   "id": "visits/V-5-jambes.md",
+   "label": "Artifact",
+   "props": {
+    "path": "visits/V-5-jambes.md"
+   }
+  },
+  {
+   "id": "D-1",
+   "label": "Decision",
+   "props": {
+    "id": "D-1",
+    "rationale": "160 m2 well insulated house: 8 kW covers the heat loss measured on the form",
+    "status": "active",
+    "summary": "Quote 14,200 EUR: 8 kW air-water heat pump at the 1 November list price, radiators kept",
+    "ts": "2026-12-10T13:50:43.0370478Z"
+   }
+  },
+  {
+   "id": "D-2",
+   "label": "Decision",
+   "props": {
+    "id": "D-2",
+    "rationale": "South-facing roof, no shade on the customer's photos",
+    "status": "active",
+    "summary": "Quote 9,800 EUR: 6 kWp, 14 panels on the south roof",
+    "ts": "2026-12-10T13:50:43.1885148Z"
+   }
+  },
+  {
+   "id": "D-3",
+   "label": "Decision",
+   "props": {
+    "id": "D-3",
+    "rationale": "Older house: the oil consumption of 2,400 litres a year points to 11 kW",
+    "status": "active",
+    "summary": "Quote 16,900 EUR: 11 kW heat pump replacing the oil boiler, tank removal included",
+    "ts": "2026-12-10T13:50:43.4158328Z"
+   }
+  },
+  {
+   "id": "D-4",
+   "label": "Decision",
+   "props": {
+    "id": "D-4",
+    "rationale": "Customer wants to keep the gas boiler installed in 2021",
+    "status": "active",
+    "summary": "Quote 11,400 EUR: hybrid heat pump, the gas boiler stays as backup",
+    "ts": "2026-12-10T13:50:43.5338943Z"
+   }
+  },
+  {
+   "id": "D-5",
+   "label": "Decision",
+   "props": {
+    "id": "D-5",
+    "rationale": "Heat loss computed room by room during the visit",
+    "status": "active",
+    "summary": "Visit done: 190 m2, single glazing upstairs, 12 kW needed",
+    "ts": "2026-12-10T13:50:44.2865383Z"
+   }
+  },
+  {
+   "id": "D-6",
+   "label": "Decision",
+   "props": {
+    "id": "D-6",
+    "rationale": "Customer is away during the day: the battery stores the midday output",
+    "status": "active",
+    "summary": "Quote 13,100 EUR: 5 kWp and a 10 kWh battery",
+    "ts": "2026-12-10T13:50:44.3901347Z"
+   }
+  },
+  {
+   "id": "D-7",
+   "label": "Decision",
+   "props": {
+    "id": "D-7",
+    "rationale": "Heat pump quotes are the largest of the week",
+    "status": "active",
+    "summary": "Follow up Q-1, Q-3 and Q-4 by phone on Monday",
+    "ts": "2026-12-10T13:50:44.4847923Z"
+   }
+  },
+  {
+   "id": "D-8",
+   "label": "Decision",
+   "props": {
+    "id": "D-8",
+    "rationale": "The visit measured 12 kW; the form alone said 9 kW",
+    "status": "active",
+    "summary": "Quote 15,300 EUR: 12 kW heat pump sized on the Jambes visit",
+    "ts": "2026-12-10T13:50:44.7368813Z"
+   }
+  },
+  {
+   "id": "E-1",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "8 kW air-water unit, list price of 1 November 2026",
+    "id": "E-1",
+    "kind": "report",
+    "uri": "supplier/pricelist-2026-11-01.pdf"
+   }
+  },
+  {
+   "id": "E-10",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "12 kW air-water unit, list price of 1 November 2026",
+    "id": "E-10",
+    "kind": "report",
+    "uri": "supplier/pricelist-2026-11-01.pdf"
+   }
+  },
+  {
+   "id": "E-2",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "boiler room photo sent with the web form",
+    "id": "E-2",
+    "kind": "photo",
+    "uri": "requests/Q-1-namur/boiler-room.jpg"
+   }
+  },
+  {
+   "id": "E-3",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "south roof, no chimney shade",
+    "id": "E-3",
+    "kind": "photo",
+    "uri": "requests/Q-2-gembloux/roof.jpg"
+   }
+  },
+  {
+   "id": "E-4",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "11 kW air-water unit, list price of 1 November 2026",
+    "id": "E-4",
+    "kind": "report",
+    "uri": "supplier/pricelist-2026-11-01.pdf"
+   }
+  },
+  {
+   "id": "E-5",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "customer burns about 2,400 litres of oil a year",
+    "id": "E-5",
+    "kind": "log",
+    "uri": "requests/Q-3-wavre/call-notes.md"
+   }
+  },
+  {
+   "id": "E-6",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "hybrid unit, list price of 1 November 2026",
+    "id": "E-6",
+    "kind": "report",
+    "uri": "supplier/pricelist-2026-11-01.pdf"
+   }
+  },
+  {
+   "id": "E-7",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "single glazing in both upstairs bedrooms",
+    "id": "E-7",
+    "kind": "photo",
+    "uri": "visits/V-5-jambes/upstairs-windows.jpg"
+   }
+  },
+  {
+   "id": "E-8",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "we both work in Brussels during the week",
+    "id": "E-8",
+    "kind": "log",
+    "uri": "requests/Q-6-ciney/email.txt"
+   }
+  },
+  {
+   "id": "E-9",
+   "label": "Evidence",
+   "props": {
+    "excerpt": "three calls planned, Monday 9:00 to 10:00",
+    "id": "E-9",
+    "kind": "log",
+    "uri": "followups/week-50.md"
+   }
+  },
+  {
+   "id": "P-pricelist",
+   "label": "Premise",
+   "props": {
+    "id": "P-pricelist",
+    "observed": "supplier email of 9 Dec 2026: air-water units +6% from 1 Jan 2027 (demo data)",
+    "probed": true,
+    "source": "demo data",
+    "statement": "The supplier price list of 1 November 2026 is still valid",
+    "status": "broken"
+   }
+  },
+  {
+   "id": "P-vat",
+   "label": "Premise",
+   "props": {
+    "id": "P-vat",
+    "observed": "customer declaration attached to each request (demo data)",
+    "probed": true,
+    "source": "demo data",
+    "statement": "6% VAT applies: renovation of a home older than 10 years",
+    "status": "holds"
+   }
+  },
+  {
+   "id": "P-visit",
+   "label": "Premise",
+   "props": {
+    "id": "P-visit",
+    "observed": "visit report V-5, 3 Dec 2026 (demo data)",
+    "probed": true,
+    "source": "demo data",
+    "statement": "The measurements from the technical visit in Jambes are current",
+    "status": "holds"
+   }
+  },
+  {
+   "id": "R-Q",
+   "label": "Run",
+   "props": {
+    "goal": "Answer this week's quote requests · demo installer near Namur (invented data)",
+    "id": "R-Q",
+    "started_at": "2026-12-10T13:50:37.416679+00:00"
+   }
+  },
+  {
+   "id": "F-7",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-10T13:50:44.7093468Z",
+    "id": "F-7",
+    "priority": 4,
+    "status": "done",
+    "title": "Follow up the heat pump quotes sent this week",
+    "version": 2
+   }
+  },
+  {
+   "id": "Q-1",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-10T13:50:44.0580275Z",
+    "id": "Q-1",
+    "priority": 1,
+    "status": "done",
+    "title": "Heat pump quote, 4-facade house, 160 m2, Namur (web form)",
+    "version": 2
+   }
+  },
+  {
+   "id": "Q-2",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-10T13:50:43.8721508Z",
+    "id": "Q-2",
+    "priority": 1,
+    "status": "done",
+    "title": "Solar panels quote, 6 kWp, Gembloux (email)",
+    "version": 2
+   }
+  },
+  {
+   "id": "Q-3",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-10T13:50:44.1812312Z",
+    "id": "Q-3",
+    "priority": 1,
+    "status": "done",
+    "title": "Heat pump to replace an oil boiler, Wavre (phone)",
+    "version": 2
+   }
+  },
+  {
+   "id": "Q-4",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-10T13:50:44.2105235Z",
+    "id": "Q-4",
+    "priority": 2,
+    "status": "done",
+    "title": "Hybrid heat pump, Andenne (WhatsApp)",
+    "version": 2
+   }
+  },
+  {
+   "id": "Q-5",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-10T13:50:44.9330977Z",
+    "id": "Q-5",
+    "priority": 3,
+    "status": "done",
+    "title": "Heat pump quote, Jambes (after the visit)",
+    "version": 2
+   }
+  },
+  {
+   "id": "Q-6",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-10T13:50:44.6849677Z",
+    "id": "Q-6",
+    "priority": 3,
+    "status": "done",
+    "title": "Solar panels and battery, Ciney (email)",
+    "version": 2
+   }
+  },
+  {
+   "id": "V-5",
+   "label": "Task",
+   "props": {
+    "completed_at": "2026-12-10T13:50:44.5410611Z",
+    "id": "V-5",
+    "priority": 2,
+    "status": "done",
+    "title": "Technical visit before quoting, Jambes",
+    "version": 2
+   }
+  }
+ ],
+ "edges": [
+  {
+   "source": "D-1",
+   "target": "Q-1",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-1",
+   "target": "quotes/Q-1-namur.pdf",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-2",
+   "target": "Q-2",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-2",
+   "target": "quotes/Q-2-gembloux.pdf",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-3",
+   "target": "Q-3",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-3",
+   "target": "quotes/Q-3-wavre.pdf",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-4",
+   "target": "Q-4",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-4",
+   "target": "quotes/Q-4-andenne.pdf",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-5",
+   "target": "V-5",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-5",
+   "target": "visits/V-5-jambes.md",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-6",
+   "target": "Q-6",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-6",
+   "target": "quotes/Q-6-ciney.pdf",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-7",
+   "target": "F-7",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-7",
+   "target": "followups/week-50.md",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-8",
+   "target": "Q-5",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "D-8",
+   "target": "quotes/Q-5-jambes.pdf",
+   "type": "ABOUT",
+   "props": {}
+  },
+  {
+   "source": "A-2",
+   "target": "Q-1",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-10T13:50:42.3312368Z"
+   }
+  },
+  {
+   "source": "A-2",
+   "target": "Q-6",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-10T13:50:44.2435091Z"
+   }
+  },
+  {
+   "source": "A-3",
+   "target": "Q-2",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-10T13:50:42.8952692Z"
+   }
+  },
+  {
+   "source": "A-3",
+   "target": "V-5",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-10T13:50:44.153571+00:00"
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "F-7",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-10T13:50:44.3592369Z"
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "Q-3",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-10T13:50:43.0797665Z"
+   }
+  },
+  {
+   "source": "A-5",
+   "target": "Q-4",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-10T13:50:43.2242479Z"
+   }
+  },
+  {
+   "source": "A-5",
+   "target": "Q-5",
+   "type": "CLAIMED",
+   "props": {
+    "at": "2026-12-10T13:50:44.628238+00:00"
+   }
+  },
+  {
+   "source": "F-7",
+   "target": "Q-1",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "F-7",
+   "target": "Q-3",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "F-7",
+   "target": "Q-4",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "Q-5",
+   "target": "V-5",
+   "type": "DEPENDS_ON",
+   "props": {}
+  },
+  {
+   "source": "A-2",
+   "target": "quotes/Q-1-namur.pdf",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T13:50:43.8428342Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-2",
+   "target": "quotes/Q-6-ciney.pdf",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T13:50:44.5917778Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-3",
+   "target": "quotes/Q-2-gembloux.pdf",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T13:50:43.7351106Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-3",
+   "target": "visits/V-5-jambes.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T13:50:44.4548261Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "followups/week-50.md",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T13:50:44.6576164Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-4",
+   "target": "quotes/Q-3-wavre.pdf",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T13:50:44.0884154Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-5",
+   "target": "quotes/Q-4-andenne.pdf",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T13:50:44.1245121Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "A-5",
+   "target": "quotes/Q-5-jambes.pdf",
+   "type": "EDITED",
+   "props": {
+    "at": "2026-12-10T13:50:44.8972114Z",
+    "rev": 1
+   }
+  },
+  {
+   "source": "P-pricelist",
+   "target": "D-1",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-pricelist",
+   "target": "D-3",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-pricelist",
+   "target": "D-4",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-pricelist",
+   "target": "D-8",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-vat",
+   "target": "D-1",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-vat",
+   "target": "D-2",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-vat",
+   "target": "D-3",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-vat",
+   "target": "D-4",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-vat",
+   "target": "D-6",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-vat",
+   "target": "D-8",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "P-visit",
+   "target": "D-8",
+   "type": "JUSTIFIES",
+   "props": {}
+  },
+  {
+   "source": "A-2",
+   "target": "D-1",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-2",
+   "target": "D-6",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-3",
+   "target": "D-2",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-3",
+   "target": "D-5",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-4",
+   "target": "D-3",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-4",
+   "target": "D-7",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-5",
+   "target": "D-4",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "A-5",
+   "target": "D-8",
+   "type": "MADE",
+   "props": {}
+  },
+  {
+   "source": "F-7",
+   "target": "R-Q",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "Q-1",
+   "target": "R-Q",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "Q-2",
+   "target": "R-Q",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "Q-3",
+   "target": "R-Q",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "Q-4",
+   "target": "R-Q",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "Q-5",
+   "target": "R-Q",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "Q-6",
+   "target": "R-Q",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "V-5",
+   "target": "R-Q",
+   "type": "PART_OF",
+   "props": {}
+  },
+  {
+   "source": "E-1",
+   "target": "D-1",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-10",
+   "target": "D-8",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-2",
+   "target": "D-1",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-3",
+   "target": "D-2",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-4",
+   "target": "D-3",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-5",
+   "target": "D-3",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-6",
+   "target": "D-4",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-7",
+   "target": "D-5",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-8",
+   "target": "D-6",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "E-9",
+   "target": "D-7",
+   "type": "SUPPORTS",
+   "props": {}
+  },
+  {
+   "source": "F-7",
+   "target": "followups/week-50.md",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "Q-1",
+   "target": "quotes/Q-1-namur.pdf",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "Q-2",
+   "target": "quotes/Q-2-gembloux.pdf",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "Q-3",
+   "target": "quotes/Q-3-wavre.pdf",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "Q-4",
+   "target": "quotes/Q-4-andenne.pdf",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "Q-5",
+   "target": "quotes/Q-5-jambes.pdf",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "Q-6",
+   "target": "quotes/Q-6-ciney.pdf",
+   "type": "TOUCHES",
+   "props": {}
+  },
+  {
+   "source": "V-5",
+   "target": "visits/V-5-jambes.md",
+   "type": "TOUCHES",
+   "props": {}
+  }
+ ]
+}

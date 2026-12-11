@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cairn · le graphe de contexte des agents</title>
+<title>Cairn · the context graph for AI agents</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
@@ -58,38 +58,39 @@
   <section id="cy">
     <div id="hud">
       <h1>Cairn</h1>
-      <p id="subtitle">chargement…</p>
+      <p id="subtitle">loading…</p>
       <div id="score"></div>
       <div id="fall"></div>
     </div>
-    <div id="legend">○ à faire · <span style="color:var(--red)">●</span> prise · ● faite · ◇ décision · ▭ fichier · - - - course perdue</div>
+    <div id="legend">○ to do · <span style="color:var(--red)">●</span> claimed · ● done · ◇ decision · ▭ file · - - - lost race</div>
   </section>
   <aside>
     <div>
-      <h2>Graphe</h2>
+      <h2>Graph</h2>
       <div class="row">
-        <select id="snap" title="Instantané du graphe">
-          <option value="history.json">l'histoire réelle de ce dépôt</option>
-          <option value="snapshot.json">fin de course (8/8 faites)</option>
-          <option value="snapshot-midrun.json">course en cours</option>
+        <select id="snap" title="Graph snapshot">
+          <option value="history.json">the real history of this repo</option>
+          <option value="quotes.json">installer near Namur, invented (8 quote requests)</option>
+          <option value="snapshot.json">end of the race (8/8 done)</option>
+          <option value="snapshot-midrun.json">race in progress</option>
         </select>
-        <button id="live" title="Interroge GET /graph du daemon chaque seconde">se connecter au daemon</button>
+        <button id="live" title="Polls the daemon's GET /graph every second">connect to the daemon</button>
       </div>
-      <input id="daemon" spellcheck="false" style="margin-top:6px" aria-label="Adresse du daemon">
+      <input id="daemon" spellcheck="false" style="margin-top:6px" aria-label="Daemon address">
       <div id="status"></div>
     </div>
     <div id="stones-box" hidden>
-      <h2>Retirer une pierre · et si ce fait devenait faux ?</h2>
+      <h2>Pull a stone · what if this fact stopped being true?</h2>
       <div id="stones"></div>
     </div>
     <div>
-      <h2>Questions prêtes · exécutées dans l'onglet par Relate WASM</h2>
+      <h2>Ready-made questions · run in this tab by Relate WASM</h2>
       <div class="row" id="queries"></div>
     </div>
     <div>
       <h2>Cypher</h2>
-      <textarea id="cypher" spellcheck="false" aria-label="Requête Cypher"></textarea>
-      <div class="row" style="margin-top:6px"><button id="run">Exécuter (Ctrl+Entrée)</button><button id="clear">Effacer la mise en évidence</button></div>
+      <textarea id="cypher" spellcheck="false" aria-label="Cypher query"></textarea>
+      <div class="row" style="margin-top:6px"><button id="run">Run (Ctrl+Enter)</button><button id="clear">Clear highlight</button></div>
     </div>
     <div id="out"></div>
   </aside>

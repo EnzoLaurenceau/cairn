@@ -87,7 +87,7 @@ class Stats:
 
 
 def _worker(g: Graph, agent_id: str, stats: Stats, work_s: float, deadline: float,
-            claim: Callable[[str, str], dict[str, Any]]) -> None:
+            claim: Callable[[str, str], dict[str, Any]], work: dict[str, dict[str, Any]]) -> None:
     while time.monotonic() < deadline:
         ready = [r["id"] for r in g.run(_READY)]
         if not g.run("MATCH (t:Task) WHERE t.status <> 'done' RETURN t.id AS id LIMIT 1"):
@@ -101,17 +101,18 @@ def _worker(g: Graph, agent_id: str, stats: Stats, work_s: float, deadline: floa
                     stats.conflicts[res["reason"]] += 1
                     stats.losers[agent_id] += 1
             if res["status"] == "claimed":
-                _do_task(g, agent_id, tid, stats, work_s)
+                _do_task(g, agent_id, tid, stats, work_s, work)
                 break
         else:
             time.sleep(max(0.002, work_s / 10))  # nothing ready for us: let the holders finish (slower demos, fewer retries)
     raise TimeoutError(f"{agent_id}: tasks still open after the deadline")
 
 
-def _do_task(g: Graph, agent_id: str, tid: str, stats: Stats, work_s: float) -> None:
+def _do_task(g: Graph, agent_id: str, tid: str, stats: Stats, work_s: float,
+             work: dict[str, dict[str, Any]] | None = None) -> None:
     get_context(g, tid)  # what a real agent reads before it starts
     time.sleep(work_s)
-    script = WORK[tid]
+    script = (work or WORK)[tid]
     last = None
     for summary, rationale, artifact, sup_task in script["decisions"]:
         sup = None
@@ -128,28 +129,33 @@ def _do_task(g: Graph, agent_id: str, tid: str, stats: Stats, work_s: float) -> 
     for kind, uri, excerpt, supports in script["evidence"]:
         # the evidence belongs to the first decision of the task (the one it was written for)
         attach_evidence(g, last, kind, uri, excerpt, supports)
+    for pid in script.get("premises", []):  # the facts this decision rests on: what `whatIf` follows
+        g.run("MATCH (p:Premise {id: $p}), (d:Decision {id: $d}) CREATE (p)-[:JUSTIFIES]->(d)", {"p": pid, "d": last})
     for r in g.run("MATCH (:Task {id: $t})-[:TOUCHES]->(f:Artifact) RETURN f.path AS p ORDER BY p", {"t": tid}):
         record_edit(g, agent_id, r["p"])
     complete_task(g, agent_id, tid)
 
 
 def run_workers(g: Graph, worker_ids: list[str] | None = None, work_s: float = 0.005,
-                timeout_s: float = 60.0, claim: Callable[[str, str], dict[str, Any]] | None = None) -> Stats:
+                timeout_s: float = 60.0, claim: Callable[[str, str], dict[str, Any]] | None = None,
+                work: dict[str, dict[str, Any]] | None = None,
+                extra: list[tuple[str, str]] | None = None) -> Stats:
     """Start the workers, wait for the run to finish, return the race counters.
 
     `claim(agent_id, task_id)` defaults to the core claim; `cairn demo --serve` passes the server's
     tool so that every claim outcome also lands in the live event feed."""
     claim = claim or (lambda aid, tid: claim_task(g, aid, tid))
-    for aid, name in EXTRA_WORKERS:
+    extra = extra or EXTRA_WORKERS
+    for aid, name in extra:
         ensure_agent(g, aid, name, "worker")
-    ids = worker_ids or ["A-2", "A-3", *[a for a, _ in EXTRA_WORKERS]]
+    ids = worker_ids or ["A-2", "A-3", *[a for a, _ in extra]]
     stats = Stats()
     deadline = time.monotonic() + timeout_s
     errors: list[BaseException] = []
 
     def guarded(aid: str) -> None:
         try:
-            _worker(g, aid, stats, work_s, deadline, claim)
+            _worker(g, aid, stats, work_s, deadline, claim, work or WORK)
         except BaseException as exc:  # surfaced after join
             errors.append(exc)
 

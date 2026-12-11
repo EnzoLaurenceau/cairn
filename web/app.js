@@ -104,7 +104,7 @@ function setSnapshot(s) {
   const tasks = s.nodes.filter((n) => n.label === "Task");
   const goal = s.nodes.find((n) => n.label === "Run")?.props.goal ?? "";
   $("subtitle").textContent =
-    `${goal} · ${tasks.filter((t) => t.props.status === "done").length}/${tasks.length} tâches faites · ${s.nodes.length} nœuds, ${s.edges.length} arêtes`;
+    `${goal} · ${tasks.filter((t) => t.props.status === "done").length}/${tasks.length} tasks done · ${s.nodes.length} nodes, ${s.edges.length} edges`;
   showStones(s);
 }
 
@@ -122,7 +122,7 @@ function showStones(s) {
     const b = document.createElement("button");
     b.className = `stone ${n.props.status}`;
     b.textContent = `${MARK[n.props.status] ?? "○"} ${n.props.statement}`;
-    b.title = `${n.id} · ${n.props.status}${n.props.observed ? ` · vu : ${n.props.observed}` : ""}` +
+    b.title = `${n.id} · ${n.props.status}${n.props.observed ? ` · seen: ${n.props.observed}` : ""}` +
       `${n.props.relate ? ` · relate ${n.props.relate}, ${n.props.checked_at}` : ""} · source ${n.props.source}`;
     b.onclick = () => pullStone(n.id);
     return b;
@@ -131,9 +131,11 @@ function showStones(s) {
   const probed = prem.filter((n) => n.props.probed);
   const at = prem.find((n) => n.props.checked_at)?.props;
   $("score").innerHTML = at
-    ? `${probed.length - broken.length}/${probed.length} faits revérifiés tiennent · <b>${broken.length} ne tient plus</b> · ` +
-      `${prem.length - probed.length} jamais testés <span class="when">(relate ${at.relate}, ${at.checked_at.slice(0, 10)})</span>`
-    : `${prem.length} faits sous ce code, jamais revérifiés : python -m cairn verify`;
+    ? `${probed.length - broken.length}/${probed.length} re-checked facts still hold · <b>${broken.length} no longer hold${broken.length === 1 ? "s" : ""}</b> · ` +
+      `${prem.length - probed.length} never tested <span class="when">(relate ${at.relate}, ${at.checked_at.slice(0, 10)})</span>`
+    : probed.length  // demo data: checked by hand, no relate run to date it
+      ? `${probed.length - broken.length}/${probed.length} facts still hold · <b>${broken.length} no longer hold${broken.length === 1 ? "s" : ""}</b>`
+      : `${prem.length} facts under this code, never re-checked: python -m cairn verify`;
 }
 
 let pullTimers = [];
@@ -163,28 +165,30 @@ async function pullStone(pid) {
   const out = document.createElement("div");
   out.className = "cascade";
   out.innerHTML = `<p class="if"></p><p class="sum"></p><ol></ol>`;
-  out.querySelector(".if").textContent = `Si ce fait devenait faux : « ${statement} »`;
+  out.querySelector(".if").textContent = `If this fact stopped being true: "${statement}"`;
   out.querySelector(".sum").textContent = w.decisions.length
-    ? `${n(w.decisions.length, "décision tombe", "décisions tombent")} en ${n(last, "vague", "vagues")} · ` +
-      `${n(w.files.length, "fichier à revoir", "fichiers à revoir")} · ` +
-      `${w.tests.length ? n(w.tests.length, "test à relancer", "tests à relancer") : "aucun test ne le couvre"} · ` +
-      `≈ ${Math.round(w.minutes)} min et ${w.eur.toFixed(2)} € de travail d'agent en jeu`
-    : "Rien ne repose sur ce fait.";
+    ? `${n(w.decisions.length, "decision falls", "decisions fall")} in ${n(last, "wave", "waves")} · ` +
+      `${n(w.files.length, "file to review", "files to review")} · ` +
+      (w.quotes.length ? "" : `${w.tests.length ? n(w.tests.length, "test to rerun", "tests to rerun") : "no test covers it"} · `) +
+      (w.quotes.length
+        ? `${n(w.quotes.length, "quote", "quotes")} already sent, €${w.quotesEur.toLocaleString("en")} to re-check before the customer signs`
+        : `≈ ${Math.round(w.minutes)} min and €${w.eur.toFixed(2)} of agent work at stake`)
+    : "Nothing rests on this fact.";
   const ol = out.querySelector("ol");
   for (const d of w.decisions) {
     const li = document.createElement("li");
-    li.textContent = `vague ${d.wave} · ${d.id} · ${d.summary}`;
+    li.textContent = `wave ${d.wave} · ${d.id} · ${d.summary}`;
     ol.append(li);
   }
   for (const f of w.files) {
     const li = document.createElement("li");
     li.className = "file";
-    li.textContent = `à revoir · ${f}`;
+    li.textContent = `to review · ${f}`;
     ol.append(li);
   }
   $("out").replaceChildren(out);
   $("fall").textContent = out.querySelector(".sum").textContent;
-  status(`cascade calculée par Relate WASM dans cet onglet · ${w.decisions.length + w.files.length} éléments`);
+  status(`cascade computed by Relate WASM in this tab · ${w.decisions.length + w.files.length} items`);
   return w;
 }
 
@@ -193,7 +197,7 @@ function handleEvents(events) {
   const won = events.filter((e) => e.kind === "claimed").length;
   const lost = events.filter((e) => e.kind === "conflict").length;
   $("score").style.display = "block";
-  $("score").innerHTML = `${won} prises gagnées · <b>${lost} courses perdues</b>`;
+  $("score").innerHTML = `${won} claims won · <b>${lost} races lost</b>`;
   const top = events.length ? events[events.length - 1].seq : 0;
   if (lastSeq !== null) {
     for (const e of events.filter((x) => x.seq > lastSeq)) {
@@ -221,7 +225,7 @@ async function poll() {
     handleEvents(g.events || []);
     status(`live · ${new Date().toLocaleTimeString()}`);
   } catch (err) {
-    status(`daemon injoignable (${err.message}). Lance : python -m cairn serve`, true);
+    status(`daemon unreachable (${err.message}). Start it: python -m cairn serve`, true);
   }
   if (live) timer = setTimeout(poll, 1000);
 }
@@ -230,7 +234,7 @@ function setLive(on) {
   live = on;
   clearTimeout(timer);
   $("live").classList.toggle("on", on);
-  $("live").textContent = on ? "live : connecté" : "se connecter au daemon";
+  $("live").textContent = on ? "live: connected" : "connect to the daemon";
   $("snap").disabled = on;
   if (on) { lastSeq = null; poll(); }
   else { $("score").style.display = "none"; cy.elements().remove(); loadStatic(); }
@@ -242,9 +246,9 @@ async function loadStatic() {
     if (!r.ok) throw new Error(`${$("snap").value}: HTTP ${r.status}`);
     cy.elements().remove();
     setSnapshot(await r.json());
-    status("instantané statique · aucune installation, Relate tourne dans cet onglet");
+    status("static snapshot · nothing to install, Relate runs in this tab");
   } catch (err) {
-    status(`impossible de charger l'instantané (${err.message}). Sers le dossier avec : python -m http.server`, true);
+    status(`could not load the snapshot (${err.message}). Serve the folder with: python -m http.server`, true);
   }
 }
 
@@ -288,7 +292,7 @@ function highlight(rows) {
 }
 
 async function runQuery() {
-  if (!snap) return status("graphe pas encore chargé", true);
+  if (!snap) return status("graph not loaded yet", true);
   const text = $("cypher").value.trim();
   if (!text) return;
   try {
@@ -297,7 +301,7 @@ async function runQuery() {
     const out = $("out");
     if (!res.rows.length) {
       out.innerHTML = `<p class="empty"></p>`;
-      out.firstChild.textContent = preset?.empty ?? "Aucune ligne.";
+      out.firstChild.textContent = preset?.empty ?? "No rows.";
     } else {
       const t = document.createElement("table");
       t.innerHTML = "<tr>" + res.columns.map(() => "<th></th>").join("") + "</tr>";
@@ -309,10 +313,10 @@ async function runQuery() {
       out.replaceChildren(t);
     }
     highlight(res.rows);
-    status(`${res.rows.length} ligne(s) · ${res.elapsed_ms.toFixed(1)} ms · Relate WASM, dans cet onglet`);
+    status(`${res.rows.length} row(s) · ${res.elapsed_ms.toFixed(1)} ms · Relate WASM, in this tab`);
     return res;
   } catch (err) {
-    status(`erreur Cypher : ${err.message}`, true);
+    status(`Cypher error: ${err.message}`, true);
   }
 }
 
@@ -322,9 +326,9 @@ function usePreset(q) {
   return runQuery();
 }
 
-// Buttons for the questions that fit the loaded graph: history.json has its own, the race snapshots share the rest.
+// Buttons for the questions that fit the loaded graph: history.json and quotes.json have their own, the race snapshots share the rest.
 function showQueries() {
-  const snap = $("snap").value === "history.json" ? "history.json" : undefined;
+  const snap = ["history.json", "quotes.json"].includes($("snap").value) ? $("snap").value : undefined;
   const fit = QUERIES.filter((q) => q.snap === snap);
   $("queries").replaceChildren(...fit.map((q) => {
     const b = document.createElement("button");
@@ -347,8 +351,8 @@ function boot() {
   if (params.get("snap")) $("snap").value = params.get("snap");
   showQueries();
   initCy();
-  window.addEventListener("error", (e) => { jsErrors.push(e.message); status(`erreur JS : ${e.message}`, true); });
-  window.addEventListener("unhandledrejection", (e) => { jsErrors.push(String(e.reason?.message ?? e.reason)); status(`erreur : ${e.reason?.message ?? e.reason}`, true); });
+  window.addEventListener("error", (e) => { jsErrors.push(e.message); status(`JS error: ${e.message}`, true); });
+  window.addEventListener("unhandledrejection", (e) => { jsErrors.push(String(e.reason?.message ?? e.reason)); status(`error: ${e.reason?.message ?? e.reason}`, true); });
   return params.get("live") ? (setLive(true), Promise.resolve()) : loadStatic();
 }
 

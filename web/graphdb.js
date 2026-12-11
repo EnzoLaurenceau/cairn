@@ -45,6 +45,8 @@ const FALLS = "MATCH path = (:Premise {id: $p})-[:JUSTIFIES]->(:Decision)<-[:RES
 export const WHAT_IF = {
   decisions: FALLS + "RETURN d.id AS id, d.summary AS summary, min(length(path)) AS wave ORDER BY wave, id",
   files: FALLS + "MATCH (d)-[:ABOUT]->(f:Artifact) RETURN DISTINCT f.path AS path ORDER BY path",
+  quotes: FALLS + "MATCH (d)-[:ABOUT]->(f:Artifact) WHERE f.amount_eur IS NOT NULL " +
+    "RETURN DISTINCT f.path AS path, f.amount_eur AS eur ORDER BY path",
   tests: FALLS + "MATCH (e:Evidence {kind: 'test'})-[:SUPPORTS]->(d) RETURN DISTINCT e.uri AS uri ORDER BY uri",
   work:
     "MATCH (s:Agent {measured: true})-[:EDITED]->(f:Artifact) WHERE f.path IN $files " +
@@ -58,17 +60,19 @@ export function whatIf(db, premise) {
   const files = exec(db, WHAT_IF.files, { p: premise }).rows.map((r) => r.path);
   const tests = exec(db, WHAT_IF.tests, { p: premise }).rows.map((r) => r.uri);
   const work = files.length ? exec(db, WHAT_IF.work, { files }).rows : [];
+  const quotes = exec(db, WHAT_IF.quotes, { p: premise }).rows;
+  const quotesEur = quotes.reduce((a, q) => a + q.eur, 0);
   const eur = work.reduce((a, w) => a + w.eur, 0);
   const minutes = work.reduce((a, w) => a + w.seconds, 0) / 60;
-  return { premise, decisions, files, tests, work, eur, minutes };
+  return { premise, decisions, files, tests, work, eur, minutes, quotes, quotesEur };
 }
 
 // The six ready-made questions. Editable in the page: the text shown is the text that runs.
 export const QUERIES = [
   {
     id: "who",
-    label: "qui travaille sur quoi",
-    empty: "Aucune tâche prise pour l'instant.",
+    label: "who works on what",
+    empty: "No task claimed yet.",
     cypher:
       "MATCH (a:Agent)-[:CLAIMED]->(t:Task)\n" +
       "RETURN a.name AS agent, t.id AS task, t.title AS title, t.status AS status\n" +
@@ -76,8 +80,8 @@ export const QUERIES = [
   },
   {
     id: "why",
-    label: "pourquoi ce fichier",
-    empty: "Aucune décision sur ce fichier (change le chemin dans la requête).",
+    label: "why this file",
+    empty: "No decision about this file (change the path in the query).",
     cypher:
       "MATCH (d:Decision)-[:ABOUT]->(f:Artifact {path: 'src/limiter/core.py'})\n" +
       "OPTIONAL MATCH (a:Agent)-[:MADE]->(d)\n" +
@@ -88,8 +92,8 @@ export const QUERIES = [
   },
   {
     id: "blocked",
-    label: "tâches bloquées",
-    empty: "Aucune tâche bloquée : tout ce qui est à faire est prenable. Charge « course en cours » pour voir des blocages.",
+    label: "blocked tasks",
+    empty: "No blocked task: everything left to do can be claimed. Load \"race in progress\" to see blocks.",
     cypher:
       "MATCH (t:Task {status: 'todo'})-[:DEPENDS_ON]->(d:Task)\n" +
       "WHERE d.status <> 'done'\n" +
@@ -98,8 +102,8 @@ export const QUERIES = [
   },
   {
     id: "conflicts",
-    label: "décisions en conflit",
-    empty: "Aucune contradiction détectée dans ce graphe.",
+    label: "conflicting decisions",
+    empty: "No contradiction found in this graph.",
     cypher:
       "MATCH (x:Decision)-[c:CONTRADICTS]->(y:Decision)\n" +
       "MATCH (a:Agent)-[:MADE]->(x)\n" +
@@ -109,28 +113,59 @@ export const QUERIES = [
   },
   {
     id: "proof",
-    label: "chemin tâche → preuve",
-    empty: "Pas de preuve attachée à cette tâche (change l'id dans la requête).",
+    label: "path task → evidence",
+    empty: "No evidence attached to this task (change the id in the query).",
     cypher:
       "MATCH p = (t:Task {id: 'T-4'})<-[:ABOUT]-(d:Decision)<-[r:SUPPORTS|REFUTES]-(e:Evidence)\n" +
       "RETURN [n IN nodes(p) | n.id] AS path, type(r) AS proof, e.kind AS kind, e.uri AS uri, e.excerpt AS excerpt",
   },
   {
     id: "context",
-    label: "contexte de T-5",
-    empty: "Rien autour de cette tâche.",
+    label: "context of T-5",
+    empty: "Nothing around this task.",
     cypher:
       "MATCH (t:Task {id: 'T-5'})-[:DEPENDS_ON*0..3]->(n:Task)\n" +
       "OPTIONAL MATCH (d:Decision {status: 'active'})-[:ABOUT]->(n)\n" +
       "RETURN n.id AS task, n.title AS title, n.status AS status, collect(d.summary) AS decisions\n" +
       "ORDER BY task",
   },
+  // Questions about quotes.json: an invented installer near Namur (`cairn demo --scenario quotes`).
+  {
+    id: "q-why",
+    snap: "quotes.json",
+    label: "why this quote says 14,200 EUR",
+    empty: "No decision about this quote.",
+    cypher:
+      "MATCH (d:Decision)-[:ABOUT]->(f:Artifact {path: 'quotes/Q-1-namur.pdf'})\n" +
+      "OPTIONAL MATCH (e:Evidence)-[:SUPPORTS]->(d)\n" +
+      "RETURN d.summary AS decision, collect(e.uri) AS based_on",
+  },
+  {
+    id: "q-list",
+    snap: "quotes.json",
+    label: "quotes priced on the supplier list",
+    empty: "No quote rests on the supplier list.",
+    cypher:
+      "MATCH (:Premise {id: 'P-pricelist'})-[:JUSTIFIES]->(d:Decision)-[:ABOUT]->(f:Artifact)\n" +
+      "WHERE f.amount_eur IS NOT NULL\n" +
+      "RETURN f.path AS quote, f.amount_eur AS eur ORDER BY quote",
+  },
+  {
+    id: "q-who",
+    snap: "quotes.json",
+    label: "who answered which request",
+    empty: "No request answered yet.",
+    cypher:
+      "MATCH (a:Agent)-[:CLAIMED]->(t:Task)\n" +
+      "RETURN t.id AS request, t.title AS title, a.name AS answered_by, t.status AS status\n" +
+      "ORDER BY request",
+  },
   // Questions about history.json: the real graph of how this repo was built (`cairn history`).
   {
     id: "h-why",
     snap: "history.json",
-    label: "pourquoi server.py existe",
-    empty: "Aucune décision sur ce fichier (change le chemin dans la requête).",
+    label: "why server.py exists",
+    empty: "No decision about this file (change the path in the query).",
     cypher:
       "MATCH (d:Decision)-[:ABOUT]->(f:Artifact {path: 'cairn/server.py'})\n" +
       "OPTIONAL MATCH (a:Agent)-[:MADE]->(d)\n" +
@@ -141,8 +176,8 @@ export const QUERIES = [
   {
     id: "h-who",
     snap: "history.json",
-    label: "qui a écrit quel fichier",
-    empty: "Aucune écriture enregistrée.",
+    label: "who wrote which file",
+    empty: "No write recorded.",
     cypher:
       "MATCH (a:Agent)-[e:EDITED]->(f:Artifact)\n" +
       "RETURN f.path AS file, a.name AS written_by, e.rev AS first_commit\n" +
@@ -151,8 +186,8 @@ export const QUERIES = [
   {
     id: "h-cost",
     snap: "history.json",
-    label: "ce que chaque session a coûté",
-    empty: "Aucune session mesurée.",
+    label: "what each session cost",
+    empty: "No session measured.",
     cypher:
       "MATCH (a:Agent {measured: true})-[:CLAIMED]->(t:Task)\n" +
       "OPTIONAL MATCH (a)-[:EDITED]->(f:Artifact)\n" +
@@ -163,8 +198,8 @@ export const QUERIES = [
   {
     id: "h-unproven",
     snap: "history.json",
-    label: "jamais prouvé par un test",
-    empty: "Chaque décision a un test ou un commit derrière elle.",
+    label: "never proven by a test",
+    empty: "Every decision has a test or a commit behind it.",
     cypher:
       "MATCH (d:Decision)-[:ABOUT]->(f:Artifact)\n" +
       "WHERE NOT EXISTS { MATCH (e:Evidence)-[:SUPPORTS]->(d) WHERE e.kind IN ['test', 'commit'] }\n" +
