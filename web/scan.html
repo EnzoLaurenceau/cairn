@@ -90,7 +90,15 @@ import { scan, load, falls, summary, agentBrief, shareText, FALLS_DIRECT, FALLS_
 const $ = (id) => document.getElementById(id);
 const dbP = openDb();
 let current = null, cy = null, picked = null;
-const copy = async (text, what) => { await navigator.clipboard.writeText(text); $("copied").textContent = "copied: " + what; };
+// Some browsers and embeds refuse clipboard writes: then the text is shown selected, so Ctrl+C still works.
+const copy = async (text, what) => {
+  $("copybox")?.remove();
+  try { await navigator.clipboard.writeText(text); $("copied").textContent = "copied: " + what; return; } catch {}
+  const box = Object.assign(document.createElement("textarea"), { id: "copybox", value: text, readOnly: true, rows: Math.min(12, text.split("\n").length + 1) });
+  box.style.cssText = "display:block;width:100%;margin-top:8px;font:inherit;background:transparent;color:inherit";
+  $("copied").after(box); box.focus(); box.select();
+  $("copied").textContent = document.execCommand("copy") ? "copied: " + what : "this browser blocks copying: the text below is selected, press Ctrl+C";
+};
 
 $("cypher").textContent = FALLS_DIRECT + "\n\n" + FALLS_CHAIN.replace(" RETURN", "\nRETURN");
 
@@ -100,10 +108,7 @@ $("f").onsubmit = (e) => { e.preventDefault(); run(); };
 $("brief").onclick = () => copy(agentBrief(current, picked.d, picked.fl), "agent brief for " + picked.d.name);
 $("files").onclick = () => copy(picked.fl.map((x) => `wave ${x.wave}\t${x.path}`).join("\n") || "(no file imports it)", picked.fl.length + " files");
 $("card").onclick = () => copy(shareText(current, current.s), "summary");
-$("copy").onclick = async () => {
-  const u = `${location.origin}${location.pathname}?repo=${current.owner}/${current.repo}`;
-  await navigator.clipboard.writeText(u); $("copied").textContent = "copied: " + u;
-};
+$("copy").onclick = () => { const u = `${location.origin}${location.pathname}?repo=${current.owner}/${current.repo}`; copy(u, u); };
 
 async function run() {
   const input = $("repo").value.trim();
